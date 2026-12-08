@@ -5,7 +5,7 @@ export const profile = {
   email: "xiaver99z1@gmail.com",
   phone: "+63 945 612 3691",
   summary:
-    "Full stack developer with 10+ years shipping production systems end to end — from React and Next.js front ends to Java Spring Boot and Laravel APIs, backed by MySQL and PostgreSQL. Comfortable owning a feature from database schema to deployed cloud infrastructure.",
+    "Full stack developer with 10+ years shipping production systems end to end — from React, Next.js, and TanStack Start front ends to Java Spring Boot and Laravel APIs, backed by MySQL and PostgreSQL. Open to full-time roles, contracts, and custom business automation projects such as payroll and attendance systems.",
 };
 
 export type ExperienceEntry = {
@@ -14,6 +14,7 @@ export type ExperienceEntry = {
   role: string;
   period: string;
   project: string;
+  url?: string;
   summary: string;
   highlights: string[];
   stack: string[];
@@ -42,15 +43,17 @@ export const experience: ExperienceEntry[] = [
     role: "Full Stack Developer (Freelance)",
     period: "Aug 2025 — Dec 2025",
     project: "Online Room Booking Platform",
+    url: "https://jennyswhitehaven.com",
     summary:
       "Room booking system for searching accommodations, making reservations, and completing online payments.",
     highlights: [
-      "Built booking workflows and frontend components in ReactJS",
+      "Built booking workflows and frontend components using TanStack Start and ReactJS",
       "Built REST APIs in Java Spring Boot for availability, reservations, and confirmations",
       "Integrated PayMaya and Stripe for payment processing",
       "Used React Query for server-state sync; deployed on AWS",
     ],
     stack: [
+      "TanStack Start",
       "ReactJS",
       "Java Spring Boot",
       "React Query",
@@ -213,6 +216,7 @@ export const skills = {
   frontend: [
     "ReactJS",
     "Next.js",
+    "TanStack Start",
     "TypeScript",
     "Material UI",
     "Redux Toolkit",
@@ -286,6 +290,13 @@ export const skillsTable: SkillRow[] = [
     proficiency: 3,
     years: "2 yrs",
     lastUsed: "Present",
+  },
+  {
+    name: "TanStack Start",
+    category: "frontend",
+    proficiency: 3,
+    years: "0.3 yrs",
+    lastUsed: "Dec 2025",
   },
   {
     name: "TypeScript",
@@ -557,3 +568,47 @@ export const education = {
   location: "Quezon City, Philippines",
   year: "2013",
 };
+
+export type ServiceItem = {
+  id: string;
+  title: string;
+  description: string;
+  examples: string[];
+};
+
+export const services: ServiceItem[] = [
+  {
+    id: "business-automation",
+    title: "Business & Payroll Automation",
+    description:
+      "Custom internal systems that replace manual spreadsheets and automate repetitive operations — tailored to your company rules and reporting needs.",
+    examples: [
+      "Payroll Systems",
+      "Attendance & Time Tracking",
+      "Invoicing & Exports",
+      "Inventory & POS",
+    ],
+  },
+  {
+    id: "booking-ecommerce",
+    title: "Booking & E-Commerce Platforms",
+    description:
+      "End-to-end reservation and online store web apps with real-time availability, order management, and secure payment integrations.",
+    examples: [
+      "Room & Service Booking",
+      "Online Stores",
+      "PayPal / Stripe / GCash / PayMaya",
+    ],
+  },
+  {
+    id: "fullstack-systems",
+    title: "Full-Stack Web Apps & APIs",
+    description:
+      "Production web applications owned from database design to cloud deployment, as well as upgrades and maintenance for existing systems.",
+    examples: [
+      "React / Next.js / TanStack Start",
+      "Spring Boot / Node.js / Laravel",
+      "AWS Deployment",
+    ],
+  },
+];

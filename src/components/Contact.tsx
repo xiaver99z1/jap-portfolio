@@ -25,9 +25,10 @@ export default function Contact() {
       <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, mb: 2 }}>
         Open to new opportunities
       </Typography>
-      <Typography sx={{ color: 'text.secondary', mb: 4, maxWidth: 520, mx: { sm: 'auto' } }}>
-        Currently freelancing and open to full-time and contract roles. Reach out directly —
-        I usually reply within a day.
+      <Typography sx={{ color: 'text.secondary', mb: 4, maxWidth: 560, mx: { sm: 'auto' } }}>
+        Currently freelancing and open to full-time roles, contracts, and custom business
+        automation projects (payroll systems, attendance tracking, booking platforms, and
+        internal tools). Reach out directly — I usually reply within a day.
       </Typography>
 
       <Stack

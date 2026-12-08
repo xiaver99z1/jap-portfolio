@@ -1,6 +1,7 @@
 'use client';
 
-import { Box, Typography, Stack, Chip } from '@mui/material';
+import { Box, Typography, Stack, Chip, Link as MLink } from '@mui/material';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { experience } from '@/data/resume';
 
 export default function Experience() {
@@ -70,9 +71,35 @@ export default function Experience() {
               <Typography sx={{ color: 'primary.main', fontWeight: 600, mb: 0.5 }}>
                 {job.company}
               </Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', fontStyle: 'italic', mb: 1.5 }}>
-                {job.project}
-              </Typography>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                useFlexGap
+                sx={{ flexWrap: 'wrap', alignItems: 'center', mb: 1.5 }}
+              >
+                <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', fontStyle: 'italic' }}>
+                  {job.project}
+                </Typography>
+                {job.url && (
+                  <MLink
+                    href={job.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    underline="hover"
+                    color="secondary"
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.8rem',
+                    }}
+                  >
+                    {job.url.replace(/^https?:\/\//, '')}
+                    <OpenInNewIcon sx={{ fontSize: 14 }} />
+                  </MLink>
+                )}
+              </Stack>
 
               <Typography sx={{ color: 'text.secondary', mb: 1.5, lineHeight: 1.7 }}>
                 {job.summary}
