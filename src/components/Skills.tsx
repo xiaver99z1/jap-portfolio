@@ -11,7 +11,7 @@ import {
   TableHead,
   TableRow,
 } from '@mui/material';
-import { skillsTable, type SkillRow } from '@/data/resume';
+import { skillsTable as defaultSkillsTable, type SkillRow } from '@/data/resume';
 
 const categoryOrder = ['frontend', 'backend', 'database', 'cloud & devops', 'integrations', 'tooling'];
 
@@ -35,7 +35,11 @@ function ProficiencyDots({ value }: { value: number }) {
   );
 }
 
-export default function Skills() {
+export default function Skills({
+  skillsTable = defaultSkillsTable,
+}: {
+  skillsTable?: SkillRow[];
+}) {
   return (
     <Box
       component="section"
@@ -76,6 +80,7 @@ export default function Skills() {
           <TableBody>
             {categoryOrder.map((category) => {
               const rows: SkillRow[] = skillsTable.filter((s) => s.category === category);
+              if (rows.length === 0) return null;
               return (
                 <Fragment key={category}>
                   <TableRow>
@@ -90,7 +95,7 @@ export default function Skills() {
                         py: 0.75,
                       }}
                     >
-                      // {category}
+                      {`// ${category}`}
                     </TableCell>
                   </TableRow>
                   {rows.map((row) => (

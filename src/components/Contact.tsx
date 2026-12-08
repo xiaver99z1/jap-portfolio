@@ -3,9 +3,20 @@
 import { Box, Typography, Stack, Button } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import CallOutlinedIcon from '@mui/icons-material/CallOutlined';
-import { profile } from '@/data/resume';
+import {
+  profile as defaultProfile,
+  contactSection as defaultContact,
+  type ProfileData,
+  type ContactSectionData,
+} from '@/data/resume';
 
-export default function Contact() {
+export default function Contact({
+  profile = defaultProfile,
+  contact = defaultContact,
+}: {
+  profile?: ProfileData;
+  contact?: ContactSectionData;
+}) {
   return (
     <Box
       component="section"
@@ -23,12 +34,10 @@ export default function Contact() {
         {"> echo 'let's build something'"}
       </Typography>
       <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, mb: 2 }}>
-        Open to new opportunities
+        {contact.heading}
       </Typography>
       <Typography sx={{ color: 'text.secondary', mb: 4, maxWidth: 560, mx: { sm: 'auto' } }}>
-        Currently freelancing and open to full-time roles, contracts, and custom business
-        automation projects (payroll systems, attendance tracking, booking platforms, and
-        internal tools). Reach out directly — I usually reply within a day.
+        {contact.description}
       </Typography>
 
       <Stack

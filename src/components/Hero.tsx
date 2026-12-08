@@ -4,14 +4,14 @@ import { Box, Typography, Stack, Button, Link as MLink } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import CallOutlinedIcon from '@mui/icons-material/CallOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
-import { profile } from '@/data/resume';
+import { profile as defaultProfile, type ProfileData } from '@/data/resume';
 
-export default function Hero() {
+export default function Hero({ profile = defaultProfile }: { profile?: ProfileData }) {
   return (
     <Box
       component="section"
       sx={{
-        pt: { xs: 10, md: 14 },
+        pt: { xs: 7, md: 10 },
         pb: { xs: 6, md: 8 },
         borderBottom: '1px solid',
         borderColor: 'divider',

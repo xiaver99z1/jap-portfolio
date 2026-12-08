@@ -2,9 +2,13 @@
 
 import { Box, Typography, Stack } from '@mui/material';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
-import { education } from '@/data/resume';
+import { education as defaultEducation, type EducationData } from '@/data/resume';
 
-export default function Education() {
+export default function Education({
+  education = defaultEducation,
+}: {
+  education?: EducationData;
+}) {
   return (
     <Box
       component="section"

@@ -4,7 +4,7 @@ import { Box, Typography, Stack, Chip } from '@mui/material';
 import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
-import { services } from '@/data/resume';
+import { services as defaultServices, type ServiceItem } from '@/data/resume';
 
 const iconMap: Record<string, React.ReactNode> = {
   'business-automation': <AutoModeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />,
@@ -12,7 +12,7 @@ const iconMap: Record<string, React.ReactNode> = {
   'fullstack-systems': <CodeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />,
 };
 
-export default function Services() {
+export default function Services({ services = defaultServices }: { services?: ServiceItem[] }) {
   return (
     <Box
       component="section"
@@ -59,7 +59,11 @@ export default function Services() {
             }}
           >
             <Box>
-              <Box sx={{ mb: 1.5 }}>{iconMap[service.id]}</Box>
+              <Box sx={{ mb: 1.5 }}>
+                {iconMap[service.id] ?? (
+                  <AutoModeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />
+                )}
+              </Box>
               <Typography variant="h4" sx={{ fontSize: '1.1rem', mb: 1 }}>
                 {service.title}
               </Typography>

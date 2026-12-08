@@ -666,3 +666,35 @@ export const services: ServiceItem[] = [
     ],
   },
 ];
+
+export type ProfileData = typeof profile;
+export type EducationData = typeof education;
+
+export type ContactSectionData = {
+  heading: string;
+  description: string;
+};
+
+export const contactSection: ContactSectionData = {
+  heading: "Open to new opportunities",
+  description:
+    "Currently freelancing and open to full-time roles, contracts, and custom business automation projects (payroll systems, attendance tracking, booking platforms, and internal tools). Reach out directly — I usually reply within a day.",
+};
+
+export type PortfolioData = {
+  profile: ProfileData;
+  services: ServiceItem[];
+  experience: ExperienceEntry[];
+  skillsTable: SkillRow[];
+  education: EducationData;
+  contact: ContactSectionData;
+};
+
+export const defaultPortfolioData: PortfolioData = {
+  profile,
+  services,
+  experience,
+  skillsTable,
+  education,
+  contact: contactSection,
+};

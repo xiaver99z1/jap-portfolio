@@ -2,9 +2,13 @@
 
 import { Box, Typography, Stack, Chip, Link as MLink } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import { experience } from '@/data/resume';
+import { experience as defaultExperience, type ExperienceEntry } from '@/data/resume';
 
-export default function Experience() {
+export default function Experience({
+  experience = defaultExperience,
+}: {
+  experience?: ExperienceEntry[];
+}) {
   return (
     <Box component="section" id="experience" sx={{ py: { xs: 6, md: 8 } }}>
       <Typography

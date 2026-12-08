@@ -1,0 +1,30 @@
+import { requireAdminOrSetup } from '@/lib/auth';
+import { getPortfolioRecord } from '@/lib/portfolio';
+import DbSetupNotice from '@/components/admin/DbSetupNotice';
+import AdminShell from '@/components/admin/AdminShell';
+import CmsEditor from '@/components/admin/CmsEditor';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminCmsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const auth = await requireAdminOrSetup();
+  if (auth.status === 'no_db') {
+    return <DbSetupNotice />;
+  }
+
+  const [record, params] = await Promise.all([getPortfolioRecord(), searchParams]);
+
+  return (
+    <AdminShell userEmail={auth.user.email}>
+      <CmsEditor
+        initialData={record.data}
+        initialUpdatedAt={record.updatedAt}
+        initialTab={params.tab}
+      />
+    </AdminShell>
+  );
+}
