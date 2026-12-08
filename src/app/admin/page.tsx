@@ -1,5 +1,6 @@
 import { requireAdminOrSetup } from '@/lib/auth';
 import { getPortfolioRecord } from '@/lib/portfolio';
+import { getAnalyticsSummary } from '@/lib/analytics';
 import DbSetupNotice from '@/components/admin/DbSetupNotice';
 import AdminShell from '@/components/admin/AdminShell';
 import DashboardView from '@/components/admin/DashboardView';
@@ -12,11 +13,14 @@ export default async function AdminDashboardPage() {
     return <DbSetupNotice />;
   }
 
-  const record = await getPortfolioRecord();
+  const [record, analytics] = await Promise.all([
+    getPortfolioRecord(),
+    getAnalyticsSummary('30d'),
+  ]);
 
   return (
     <AdminShell userEmail={auth.user.email}>
-      <DashboardView record={record} />
+      <DashboardView record={record} analytics={analytics} />
     </AdminShell>
   );
 }

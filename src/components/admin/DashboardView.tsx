@@ -13,13 +13,15 @@ import {
 } from '@mui/material';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
-import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
-import StorageOutlinedIcon from '@mui/icons-material/StorageOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 import type { PortfolioRecord } from '@/lib/portfolio';
+import type { AnalyticsSummary } from '@/lib/analytics';
 
 type DashboardViewProps = {
   record: PortfolioRecord;
+  analytics: AnalyticsSummary;
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -51,8 +53,8 @@ function Sparkline({ color, points }: { color: string; points: string }) {
   );
 }
 
-export default function DashboardView({ record }: DashboardViewProps) {
-  const { data, updatedAt, updatedBy } = record;
+export default function DashboardView({ record, analytics }: DashboardViewProps) {
+  const { data, updatedBy } = record;
 
   // Group skills by category
   const categoryEntries = Object.entries(
@@ -94,50 +96,48 @@ export default function DashboardView({ record }: DashboardViewProps) {
     return acc;
   }, []);
 
-  const formattedUpdated = updatedAt
-    ? new Date(updatedAt).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : 'Seeded';
+  const topCountry = analytics.countries[0];
 
   const kpiCards = [
     {
-      label: 'Work History',
-      value: `${data.experience.length}`,
-      tag: 'Roles listed',
-      icon: <WorkOutlineOutlinedIcon sx={{ fontSize: 28, color: '#0C53B7' }} />,
+      label: 'Site Visits (30d)',
+      value: analytics.totalViews.toLocaleString(),
+      tag: `${analytics.todayViews} in 24h`,
+      href: '/admin/analytics',
+      icon: <VisibilityOutlinedIcon sx={{ fontSize: 28, color: '#0C53B7' }} />,
       bg: 'linear-gradient(135deg, rgba(208, 242, 255, 0.95) 0%, rgba(232, 246, 255, 0.75) 100%)',
       textColor: '#04297A',
       sparkColor: '#1877F2',
       sparkPoints: '2,26 16,20 30,22 44,12 58,15 76,6',
     },
     {
-      label: 'Skills & Stack',
-      value: `${data.skillsTable.length}`,
-      tag: `${categoryEntries.length} categories`,
-      icon: <CodeOutlinedIcon sx={{ fontSize: 28, color: '#5119B7' }} />,
+      label: 'Unique Visitors',
+      value: analytics.uniqueVisitors.toLocaleString(),
+      tag: topCountry ? `Top: ${topCountry.label}` : 'Cookieless',
+      href: '/admin/analytics',
+      icon: <PeopleOutlineOutlinedIcon sx={{ fontSize: 28, color: '#5119B7' }} />,
       bg: 'linear-gradient(135deg, rgba(239, 214, 255, 0.95) 0%, rgba(247, 236, 255, 0.75) 100%)',
       textColor: '#27097A',
       sparkColor: '#8E33FF',
       sparkPoints: '2,24 18,16 32,20 48,10 62,14 76,4',
     },
     {
-      label: 'Services Offered',
-      value: `${data.services.length}`,
-      tag: 'Active cards',
-      icon: <AutoModeOutlinedIcon sx={{ fontSize: 28, color: '#B76E00' }} />,
+      label: 'Work History',
+      value: `${data.experience.length}`,
+      tag: `${data.services.length} services`,
+      href: '/admin/cms?tab=experience',
+      icon: <WorkOutlineOutlinedIcon sx={{ fontSize: 28, color: '#B76E00' }} />,
       bg: 'linear-gradient(135deg, rgba(255, 245, 204, 0.95) 0%, rgba(255, 251, 235, 0.75) 100%)',
       textColor: '#7A4100',
       sparkColor: '#FFAB00',
       sparkPoints: '2,22 18,24 32,16 48,18 62,10 76,12',
     },
     {
-      label: 'CMS Database',
-      value: 'Neon',
-      tag: formattedUpdated,
-      icon: <StorageOutlinedIcon sx={{ fontSize: 28, color: '#B71D18' }} />,
+      label: 'Skills & Stack',
+      value: `${data.skillsTable.length}`,
+      tag: `${categoryEntries.length} categories`,
+      href: '/admin/cms?tab=skills',
+      icon: <CodeOutlinedIcon sx={{ fontSize: 28, color: '#B71D18' }} />,
       bg: 'linear-gradient(135deg, rgba(255, 233, 213, 0.95) 0%, rgba(255, 245, 236, 0.75) 100%)',
       textColor: '#7A0916',
       sparkColor: '#FF5630',
@@ -190,10 +190,15 @@ export default function DashboardView({ record }: DashboardViewProps) {
         {kpiCards.map((card) => (
           <Card
             key={card.label}
+            component={Link}
+            href={card.href}
             sx={{
               background: card.bg,
               color: card.textColor,
               boxShadow: 'none',
+              textDecoration: 'none',
+              transition: 'transform 0.15s ease',
+              '&:hover': { transform: 'translateY(-2px)' },
             }}
           >
             <CardContent sx={{ p: 3 }}>

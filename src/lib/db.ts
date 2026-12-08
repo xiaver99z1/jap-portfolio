@@ -51,6 +51,28 @@ export async function ensureSchema(): Promise<void> {
           updated_by TEXT
         )
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS page_views (
+          id BIGSERIAL PRIMARY KEY,
+          path TEXT NOT NULL,
+          visitor_hash TEXT NOT NULL,
+          country_code TEXT NOT NULL DEFAULT 'UNKNOWN',
+          country_name TEXT NOT NULL DEFAULT 'Unknown',
+          city TEXT,
+          referrer_host TEXT NOT NULL DEFAULT 'Direct',
+          device_type TEXT NOT NULL DEFAULT 'Desktop',
+          browser TEXT NOT NULL DEFAULT 'Other',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_page_views_created_at
+        ON page_views (created_at DESC)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_page_views_country
+        ON page_views (country_code)
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;

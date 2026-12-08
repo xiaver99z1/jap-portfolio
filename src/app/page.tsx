@@ -6,6 +6,7 @@ import Experience from '@/components/Experience';
 import Skills from '@/components/Skills';
 import Education from '@/components/Education';
 import Contact from '@/components/Contact';
+import PageViewTracker from '@/components/PageViewTracker';
 import { getPortfolioData } from '@/lib/portfolio';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ export default async function Home() {
 
   return (
     <Container maxWidth="md">
+      <PageViewTracker />
       <Navbar />
       <Hero profile={data.profile} />
       <Services services={data.services} />
