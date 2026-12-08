@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Box,
   Card,
@@ -72,11 +73,14 @@ export default function CmsEditor({
   initialUpdatedAt,
   initialTab,
 }: CmsEditorProps) {
-  const resolvedTab: TabKey = TAB_KEYS.includes(initialTab as TabKey)
-    ? (initialTab as TabKey)
-    : 'profile';
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlTab = searchParams.get('tab') ?? initialTab;
+  const tab: TabKey = TAB_KEYS.includes(urlTab as TabKey) ? (urlTab as TabKey) : 'profile';
 
-  const [tab, setTab] = React.useState<TabKey>(resolvedTab);
+  const setTab = (next: TabKey) => {
+    router.replace(`/admin/cms?tab=${next}`, { scroll: false });
+  };
   const [data, setData] = React.useState<PortfolioData>(initialData);
   const [savedSnapshot, setSavedSnapshot] = React.useState<string>(() =>
     JSON.stringify(initialData)
@@ -349,12 +353,13 @@ export default function CmsEditor({
                   fullWidth
                 />
                 <TextField
-                  label="Phone"
-                  value={data.profile.phone}
+                  label="CV Portrait URL"
+                  placeholder="/profile.jpg"
+                  value={data.profile.avatarUrl ?? '/profile.jpg'}
                   onChange={(e) =>
                     setData((prev) => ({
                       ...prev,
-                      profile: { ...prev.profile, phone: e.target.value },
+                      profile: { ...prev.profile, avatarUrl: e.target.value },
                     }))
                   }
                   fullWidth
@@ -935,8 +940,8 @@ export default function CmsEditor({
               />
               <Divider />
               <Typography variant="caption" color="text.secondary">
-                Contact email and phone buttons automatically use the Email and Phone values from
-                the Hero &amp; Profile tab.
+                The contact email button automatically uses the Email value from the Hero &amp;
+                Profile tab.
               </Typography>
             </Stack>
           )}

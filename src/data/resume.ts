@@ -3,9 +3,9 @@ export const profile = {
   title: "Full Stack Web Developer",
   location: "Quezon City, NCR, Philippines",
   email: "xiaver99z1@gmail.com",
-  phone: "+63 945 612 3691",
+  avatarUrl: "/profile.jpg",
   summary:
-    "Full stack developer with 10+ years shipping production systems end to end — from React, Next.js, and TanStack Start front ends to Java Spring Boot and Laravel APIs, backed by MySQL and PostgreSQL. Open to full-time roles, contracts, and custom business automation projects such as payroll and attendance systems.",
+    "Full stack developer with 10+ years shipping production systems end to end — from React, Next.js, and TanStack Start front ends to Java Spring Boot and Laravel APIs, backed by MySQL and PostgreSQL. Open to full-time roles, contracts, and custom business automation projects such as payroll.",
 };
 
 export type ExperienceEntry = {

@@ -2,7 +2,6 @@
 
 import { Box, Typography, Stack, Button } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import CallOutlinedIcon from '@mui/icons-material/CallOutlined';
 import {
   profile as defaultProfile,
   contactSection as defaultContact,
@@ -52,14 +51,6 @@ export default function Contact({
           href={`mailto:${profile.email}`}
         >
           {profile.email}
-        </Button>
-        <Button
-          variant="outlined"
-          color="secondary"
-          startIcon={<CallOutlinedIcon />}
-          href={`tel:${profile.phone.replace(/\s/g, '')}`}
-        >
-          {profile.phone}
         </Button>
       </Stack>
 

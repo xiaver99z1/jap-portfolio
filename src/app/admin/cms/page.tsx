@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { requireAdminOrSetup } from '@/lib/auth';
 import { getPortfolioRecord } from '@/lib/portfolio';
 import DbSetupNotice from '@/components/admin/DbSetupNotice';
@@ -20,11 +21,13 @@ export default async function AdminCmsPage({
 
   return (
     <AdminShell userEmail={auth.user.email}>
-      <CmsEditor
-        initialData={record.data}
-        initialUpdatedAt={record.updatedAt}
-        initialTab={params.tab}
-      />
+      <Suspense fallback={null}>
+        <CmsEditor
+          initialData={record.data}
+          initialUpdatedAt={record.updatedAt}
+          initialTab={params.tab}
+        />
+      </Suspense>
     </AdminShell>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Box,
   Drawer,
@@ -14,246 +14,309 @@ import {
   Avatar,
   IconButton,
   Button,
-  Chip,
   Divider,
   Tooltip,
 } from '@mui/material';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
+import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
+import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
+import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
+import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import StorageOutlinedIcon from '@mui/icons-material/StorageOutlined';
+import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import BrandLogo from '@/components/BrandLogo';
 import { logoutAdminAction } from '@/app/admin/actions';
 
-const DRAWER_WIDTH = 264;
+const DRAWER_WIDTH = 260;
 
 type AdminShellProps = {
   userEmail: string;
   children: React.ReactNode;
 };
 
-export default function AdminShell({ userEmail, children }: AdminShellProps) {
+type NavItem = {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  active: boolean;
+  external?: boolean;
+};
+
+function SidebarNav({
+  onNavigate,
+}: {
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get('tab') ?? 'profile';
+  const isCms = pathname.startsWith('/admin/cms');
 
-  const initials = userEmail.slice(0, 2).toUpperCase();
-
-  const navItems = [
+  const groups: Array<{ title: string; items: NavItem[] }> = [
     {
-      label: 'Dashboard',
-      href: '/admin',
-      icon: <DashboardOutlinedIcon fontSize="small" />,
-      active: pathname === '/admin',
+      title: 'Dashboard',
+      items: [
+        {
+          label: 'Overview',
+          href: '/admin',
+          icon: <SpeedOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: pathname === '/admin',
+        },
+      ],
     },
     {
-      label: 'CMS Editor',
-      href: '/admin/cms',
-      icon: <EditNoteOutlinedIcon fontSize="small" />,
-      active: pathname.startsWith('/admin/cms'),
-      badge: '6',
+      title: 'Portfolio CMS',
+      items: [
+        {
+          label: 'Hero & Profile',
+          href: '/admin/cms?tab=profile',
+          icon: <PersonOutlineOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'profile',
+        },
+        {
+          label: 'Services',
+          href: '/admin/cms?tab=services',
+          icon: <AutoModeOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'services',
+        },
+        {
+          label: 'Work History',
+          href: '/admin/cms?tab=experience',
+          icon: <WorkOutlineOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'experience',
+        },
+        {
+          label: 'Skills & Stack',
+          href: '/admin/cms?tab=skills',
+          icon: <CodeOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'skills',
+        },
+        {
+          label: 'Education',
+          href: '/admin/cms?tab=education',
+          icon: <SchoolOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'education',
+        },
+        {
+          label: 'Contact CTA',
+          href: '/admin/cms?tab=contact',
+          icon: <MailOutlineOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: isCms && currentTab === 'contact',
+        },
+      ],
+    },
+    {
+      title: 'Application',
+      items: [
+        {
+          label: 'View Live Site',
+          href: '/',
+          icon: <OpenInNewOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: false,
+          external: true,
+        },
+      ],
     },
   ];
 
-  const sidebarContent = (
+  return (
+    <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2 }}>
+      {groups.map((group, groupIndex) => (
+        <Box key={group.title}>
+          {groupIndex > 0 && <Divider sx={{ borderColor: '#EEF2F6', my: 1.5 }} />}
+          <Typography
+            sx={{
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              color: '#121926',
+              px: 1.5,
+              pt: 0.75,
+              pb: 0.75,
+              letterSpacing: '0.01em',
+            }}
+          >
+            {group.title}
+          </Typography>
+          <List disablePadding sx={{ display: 'block' }}>
+            {group.items.map((item) => {
+              const linkProps = item.external
+                ? {
+                    component: 'a' as const,
+                    href: item.href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                  }
+                : {
+                    component: Link,
+                    href: item.href,
+                    onClick: onNavigate,
+                  };
+
+              return (
+                <ListItemButton
+                  key={item.href}
+                  {...linkProps}
+                  sx={{
+                    flexGrow: 0,
+                    borderRadius: 2,
+                    py: 1,
+                    px: 1.5,
+                    mb: 0.5,
+                    minHeight: 42,
+                    bgcolor: item.active ? '#EDE7F6' : 'transparent',
+                    color: item.active ? '#5E35B1' : '#364152',
+                    '&:hover': {
+                      bgcolor: '#EDE7F6',
+                      color: '#5E35B1',
+                      '& .MuiListItemIcon-root': { color: '#5E35B1' },
+                    },
+                  }}
+                >
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 34,
+                      color: item.active ? '#5E35B1' : '#697586',
+                    }}
+                  >
+                    {item.icon}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={item.label}
+                    slotProps={{
+                      primary: {
+                        sx: {
+                          fontSize: '0.875rem',
+                          fontWeight: item.active ? 600 : 400,
+                        },
+                      },
+                    }}
+                  />
+                </ListItemButton>
+              );
+            })}
+          </List>
+        </Box>
+      ))}
+
+      <Box component="form" action={logoutAdminAction} sx={{ mt: 0.5 }}>
+        <ListItemButton
+          component="button"
+          type="submit"
+          sx={{
+            width: '100%',
+            flexGrow: 0,
+            borderRadius: 2,
+            py: 1,
+            px: 1.5,
+            minHeight: 42,
+            color: '#364152',
+            '&:hover': {
+              bgcolor: 'rgba(255, 86, 48, 0.08)',
+              color: '#B71D18',
+              '& .MuiListItemIcon-root': { color: '#B71D18' },
+            },
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: 34, color: '#697586' }}>
+            <LogoutOutlinedIcon sx={{ fontSize: 20 }} />
+          </ListItemIcon>
+          <ListItemText
+            primary="Sign out"
+            slotProps={{
+              primary: { sx: { fontSize: '0.875rem', fontWeight: 400 } },
+            }}
+          />
+        </ListItemButton>
+      </Box>
+    </Box>
+  );
+}
+
+export default function AdminShell({ userEmail, children }: AdminShellProps) {
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [desktopOpen, setDesktopOpen] = React.useState(true);
+
+  const initials = userEmail.slice(0, 2).toUpperCase();
+
+  const sidebarContent = (isMobile: boolean) => (
     <Box
       sx={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
         bgcolor: '#FFFFFF',
-        borderRight: '1px solid rgba(145, 158, 171, 0.16)',
-        px: 2,
-        py: 2.5,
+        borderRight: '1px solid #EEF2F6',
       }}
     >
-      <Box sx={{ px: 1, mb: 3 }}>
-        <Link href="/admin" style={{ textDecoration: 'none' }}>
-          <BrandLogo size={34} subtitle="admin console" tone="light" />
-        </Link>
-      </Box>
-
-      {/* Account pill matching reference workspace switcher */}
+      {/* Berry-style header row with logo + soft purple menu toggle */}
       <Box
         sx={{
+          height: 68,
+          px: 2.5,
           display: 'flex',
           alignItems: 'center',
-          gap: 1.5,
-          p: 1.5,
-          mb: 3,
-          borderRadius: 2.5,
-          bgcolor: '#F4F6F8',
+          justifyContent: 'space-between',
+          flexShrink: 0,
         }}
       >
-        <Avatar
+        <Link href="/admin" style={{ textDecoration: 'none' }}>
+          <BrandLogo size={32} tone="light" />
+        </Link>
+        <IconButton
+          aria-label="Toggle sidebar"
+          size="small"
+          onClick={() => (isMobile ? setMobileOpen(false) : setDesktopOpen((prev) => !prev))}
           sx={{
-            width: 36,
-            height: 36,
-            bgcolor: '#1877F2',
-            fontSize: '0.82rem',
-            fontWeight: 700,
-          }}
-        >
-          {initials}
-        </Avatar>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography
-            variant="subtitle2"
-            noWrap
-            sx={{ fontWeight: 600, color: '#1C252E', lineHeight: 1.25 }}
-          >
-            Portfolio Admin
-          </Typography>
-          <Typography variant="caption" noWrap sx={{ display: 'block', color: '#637381' }}>
-            {userEmail}
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Navigation */}
-      <List sx={{ p: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-        {navItems.map((item) => (
-          <ListItemButton
-            key={item.href}
-            component={Link}
-            href={item.href}
-            onClick={() => setMobileOpen(false)}
-            sx={{
-              borderRadius: 2,
-              py: 1.1,
-              px: 1.5,
-              bgcolor: item.active ? 'rgba(24, 119, 242, 0.08)' : 'transparent',
-              color: item.active ? '#1877F2' : '#637381',
-              '&:hover': {
-                bgcolor: item.active
-                  ? 'rgba(24, 119, 242, 0.12)'
-                  : 'rgba(145, 158, 171, 0.08)',
-              },
-            }}
-          >
-            <ListItemIcon
-              sx={{
-                minWidth: 36,
-                color: item.active ? '#1877F2' : '#637381',
-              }}
-            >
-              {item.icon}
-            </ListItemIcon>
-            <ListItemText
-              primary={item.label}
-              slotProps={{
-                primary: {
-                  sx: {
-                    fontSize: '0.88rem',
-                    fontWeight: item.active ? 600 : 500,
-                  },
-                },
-              }}
-            />
-            {item.badge && (
-              <Chip
-                label={item.badge}
-                size="small"
-                sx={{
-                  height: 20,
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  bgcolor: 'rgba(255, 171, 0, 0.16)',
-                  color: '#B76E00',
-                }}
-              />
-            )}
-          </ListItemButton>
-        ))}
-
-        <ListItemButton
-          component="a"
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          sx={{
+            width: 34,
+            height: 34,
             borderRadius: 2,
-            py: 1.1,
-            px: 1.5,
-            color: '#637381',
-            '&:hover': { bgcolor: 'rgba(145, 158, 171, 0.08)' },
+            bgcolor: '#EDE7F6',
+            color: '#5E35B1',
+            '&:hover': {
+              bgcolor: '#5E35B1',
+              color: '#FFFFFF',
+            },
           }}
         >
-          <ListItemIcon sx={{ minWidth: 36, color: '#637381' }}>
-            <OpenInNewOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="View Live Site"
-            slotProps={{ primary: { sx: { fontSize: '0.88rem', fontWeight: 500 } } }}
-          />
-        </ListItemButton>
-      </List>
-
-      {/* Bottom Neon DB status + Sign out */}
-      <Box
-        sx={{
-          p: 2,
-          borderRadius: 2.5,
-          bgcolor: '#F4F6F8',
-          mb: 2,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-          <StorageOutlinedIcon sx={{ fontSize: 16, color: '#00A76F' }} />
-          <Typography variant="caption" sx={{ fontWeight: 700, color: '#1C252E' }}>
-            Neon PostgreSQL
-          </Typography>
-        </Box>
-        <Typography variant="caption" sx={{ color: '#637381', display: 'block', lineHeight: 1.4 }}>
-          Changes saved in CMS publish immediately to your portfolio.
-        </Typography>
+          <MenuOutlinedIcon sx={{ fontSize: 18 }} />
+        </IconButton>
       </Box>
 
-      <Divider sx={{ mb: 1.5 }} />
-
-      <Box component="form" action={logoutAdminAction}>
-        <Button
-          type="submit"
-          fullWidth
-          startIcon={<LogoutOutlinedIcon fontSize="small" />}
-          sx={{
-            justifyContent: 'flex-start',
-            px: 1.5,
-            py: 1,
-            color: '#637381',
-            '&:hover': { bgcolor: 'rgba(255, 86, 48, 0.08)', color: '#B71D18' },
-          }}
-        >
-          Sign out
-        </Button>
-      </Box>
+      <React.Suspense fallback={null}>
+        <SidebarNav onNavigate={isMobile ? () => setMobileOpen(false) : undefined} />
+      </React.Suspense>
     </Box>
   );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#EEF2F6' }}>
       {/* Desktop Sidebar */}
-      <Box
-        component="nav"
-        sx={{
-          width: { md: DRAWER_WIDTH },
-          flexShrink: { md: 0 },
-          display: { xs: 'none', md: 'block' },
-        }}
-      >
+      {desktopOpen && (
         <Box
+          component="nav"
           sx={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: DRAWER_WIDTH,
-            height: '100vh',
+            width: { md: DRAWER_WIDTH },
+            flexShrink: { md: 0 },
+            display: { xs: 'none', md: 'block' },
           }}
         >
-          {sidebarContent}
+          <Box
+            sx={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              width: DRAWER_WIDTH,
+              height: '100vh',
+            }}
+          >
+            {sidebarContent(false)}
+          </Box>
         </Box>
-      </Box>
+      )}
 
       {/* Mobile Drawer */}
       <Drawer
@@ -264,7 +327,7 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
           '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none' },
         }}
       >
-        {sidebarContent}
+        {sidebarContent(true)}
       </Drawer>
 
       {/* Main Content Area */}
@@ -277,22 +340,53 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
             top: 0,
             zIndex: 10,
             height: 68,
-            px: { xs: 2, sm: 4 },
+            px: { xs: 2, sm: 3.5 },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            bgcolor: 'rgba(249, 250, 251, 0.85)',
-            backdropFilter: 'blur(8px)',
+            bgcolor: '#FFFFFF',
+            borderBottom: '1px solid #EEF2F6',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <IconButton
               aria-label="Open menu"
+              size="small"
               onClick={() => setMobileOpen(true)}
-              sx={{ display: { md: 'none' }, color: '#1C252E' }}
+              sx={{
+                display: { xs: 'inline-flex', md: 'none' },
+                width: 34,
+                height: 34,
+                borderRadius: 2,
+                bgcolor: '#EDE7F6',
+                color: '#5E35B1',
+                '&:hover': { bgcolor: '#5E35B1', color: '#FFFFFF' },
+              }}
             >
-              <MenuOutlinedIcon />
+              <MenuOutlinedIcon sx={{ fontSize: 18 }} />
             </IconButton>
+            {!desktopOpen && (
+              <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1.5 }}>
+                <IconButton
+                  aria-label="Expand sidebar"
+                  size="small"
+                  onClick={() => setDesktopOpen(true)}
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 2,
+                    bgcolor: '#EDE7F6',
+                    color: '#5E35B1',
+                    '&:hover': { bgcolor: '#5E35B1', color: '#FFFFFF' },
+                  }}
+                >
+                  <MenuOutlinedIcon sx={{ fontSize: 18 }} />
+                </IconButton>
+                <Link href="/admin" style={{ textDecoration: 'none' }}>
+                  <BrandLogo size={30} tone="light" />
+                </Link>
+              </Box>
+            )}
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -303,8 +397,8 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
               size="small"
               startIcon={<EditNoteOutlinedIcon fontSize="small" />}
               sx={{
-                bgcolor: '#1C252E',
-                '&:hover': { bgcolor: '#2D3A46' },
+                bgcolor: '#5E35B1',
+                '&:hover': { bgcolor: '#4527A0' },
                 px: 2,
               }}
             >
@@ -317,17 +411,19 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 size="small"
-                sx={{ color: '#637381' }}
+                sx={{ color: '#697586' }}
               >
                 <OpenInNewOutlinedIcon fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title={userEmail}>
               <Avatar
+                src="/profile.jpg"
+                alt="Admin avatar"
                 sx={{
                   width: 34,
                   height: 34,
-                  bgcolor: '#1877F2',
+                  bgcolor: '#5E35B1',
                   fontSize: '0.78rem',
                   fontWeight: 700,
                 }}
@@ -343,9 +439,7 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
           component="main"
           sx={{
             flex: 1,
-            px: { xs: 2, sm: 4 },
-            pb: 6,
-            pt: 1,
+            p: { xs: 2, sm: 3.5 },
             maxWidth: 1280,
             width: '100%',
             mx: 'auto',

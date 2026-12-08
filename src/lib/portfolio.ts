@@ -9,7 +9,7 @@ export const portfolioDataSchema = z.object({
     title: z.string().trim().min(1, 'Title is required'),
     location: z.string().trim().min(1, 'Location is required'),
     email: z.string().trim().email('Valid email is required'),
-    phone: z.string().trim().min(1, 'Phone is required'),
+    avatarUrl: z.string().trim().default('/profile.jpg'),
     summary: z.string().trim().min(1, 'Summary is required'),
   }),
   services: z.array(
