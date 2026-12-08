@@ -41,7 +41,7 @@ export const experience: ExperienceEntry[] = [
     id: "jenny-staycation",
     company: "Jenny's Staycation Project",
     role: "Full Stack Developer (Freelance)",
-    period: "Aug 2025 — Dec 2025",
+    period: "Aug 2025 — Dec 2025 · Updated Nov 2026",
     project: "Online Room Booking Platform",
     url: "https://jennyswhitehaven.com",
     summary:
@@ -51,16 +51,23 @@ export const experience: ExperienceEntry[] = [
       "Built REST APIs in Java Spring Boot for availability, reservations, and confirmations",
       "Integrated PayMaya and Stripe for payment processing",
       "Used React Query for server-state sync; deployed on AWS",
+      "Managed database and media infrastructure with Neon (PostgreSQL), Cloudflare R2, and Cloudflare DNS, using Google Antigravity, CodeRabbit, and Docker Sandbox in development",
     ],
     stack: [
       "TanStack Start",
       "ReactJS",
       "Java Spring Boot",
       "React Query",
-      "AWS",
+      "Neon (PostgreSQL)",
       "MYSQL",
+      "Cloudflare R2",
+      "Cloudflare DNS",
+      "Docker Sandbox",
+      "AWS",
       "PayMaya",
       "Stripe",
+      "Google Antigravity",
+      "CodeRabbit",
     ],
   },
   {
@@ -232,13 +239,16 @@ export const skills = {
     "CodeIgniter",
     ".NET",
   ],
-  database: ["MySQL", "PostgreSQL"],
+  database: ["MySQL", "PostgreSQL", "Neon (PostgreSQL)"],
   cloud_devops: [
     "AWS EC2",
     "AWS Lightsail",
     "AWS Amplify",
     "AWS Elastic Beanstalk",
+    "Cloudflare R2",
+    "Cloudflare DNS & Domains",
     "Docker",
+    "Docker Sandbox",
     "CircleCI",
   ],
   integrations: [
@@ -252,6 +262,8 @@ export const skills = {
     "ZOLOZ KYC",
   ],
   tools: [
+    "Google Antigravity",
+    "CodeRabbit",
     "Git",
     "GitKraken",
     "GitLab",
@@ -295,8 +307,8 @@ export const skillsTable: SkillRow[] = [
     name: "TanStack Start",
     category: "frontend",
     proficiency: 3,
-    years: "0.3 yrs",
-    lastUsed: "Dec 2025",
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
   },
   {
     name: "TypeScript",
@@ -400,6 +412,13 @@ export const skillsTable: SkillRow[] = [
     years: "6.8 yrs",
     lastUsed: "Present",
   },
+  {
+    name: "Neon (PostgreSQL)",
+    category: "database",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
+  },
 
   // cloud & devops
   {
@@ -431,11 +450,32 @@ export const skillsTable: SkillRow[] = [
     lastUsed: "Mar 2023",
   },
   {
+    name: "Cloudflare R2",
+    category: "cloud & devops",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
+  },
+  {
+    name: "Cloudflare DNS & Domains",
+    category: "cloud & devops",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
+  },
+  {
     name: "Docker",
     category: "cloud & devops",
     proficiency: 4,
     years: "3.4 yrs",
     lastUsed: "Mar 2023",
+  },
+  {
+    name: "Docker Sandbox",
+    category: "cloud & devops",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
   },
   {
     name: "CircleCI",
@@ -504,6 +544,20 @@ export const skillsTable: SkillRow[] = [
   },
 
   // tooling
+  {
+    name: "Google Antigravity",
+    category: "tooling",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
+  },
+  {
+    name: "CodeRabbit",
+    category: "tooling",
+    proficiency: 3,
+    years: "0.1 yrs",
+    lastUsed: "Nov 2026",
+  },
   {
     name: "Git",
     category: "tooling",
