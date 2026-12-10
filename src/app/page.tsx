@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Container } from '@mui/material';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
@@ -9,7 +10,23 @@ import Contact from '@/components/Contact';
 import PageViewTracker from '@/components/PageViewTracker';
 import { getPortfolioData } from '@/lib/portfolio';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await getPortfolioData();
+  const title = `${profile.name} — ${profile.title}`;
+  const ogImage = profile.avatarUrl?.trim() || '/profile.jpg';
+
+  return {
+    title,
+    description: profile.summary,
+    openGraph: {
+      title,
+      description: profile.summary,
+      images: [{ url: ogImage, alt: profile.name }],
+    },
+  };
+}
 
 export default async function Home() {
   const data = await getPortfolioData();

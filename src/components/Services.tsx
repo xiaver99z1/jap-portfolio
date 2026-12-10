@@ -1,12 +1,14 @@
 'use client';
 
+import * as React from 'react';
 import { Box, Typography, Stack, Chip } from '@mui/material';
 import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
+import PortfolioSection from './PortfolioSection';
 import { services as defaultServices, type ServiceItem } from '@/data/resume';
 
-const iconMap: Record<string, React.ReactNode> = {
+const SERVICE_ICONS: Record<string, React.ReactNode> = {
   'business-automation': <AutoModeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />,
   'booking-ecommerce': <StorefrontOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />,
   'fullstack-systems': <CodeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />,
@@ -14,42 +16,13 @@ const iconMap: Record<string, React.ReactNode> = {
 
 export default function Services({ services = defaultServices }: { services?: ServiceItem[] }) {
   return (
-    <Box
-      component="section"
+    <PortfolioSection
       id="services"
-      sx={{
-        py: { xs: 6, md: 8 },
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        scrollMarginTop: '76px',
-      }}
+      prompt="> ls -la ./services"
+      title="Open for Projects & Automation"
+      subtitle="Need to automate a manual workflow or build a custom system for your business? I partner with teams and business owners to ship practical, production-ready web software."
+      borderBottom
     >
-      <Typography
-        sx={{
-          fontFamily: 'var(--font-mono)',
-          color: 'secondary.main',
-          fontSize: '0.85rem',
-          mb: 1,
-        }}
-      >
-        {'> ls -la ./services'}
-      </Typography>
-      <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, mb: 1 }}>
-        Open for Projects &amp; Automation
-      </Typography>
-      <Typography
-        sx={{
-          color: 'text.secondary',
-          fontSize: '0.95rem',
-          textAlign: 'justify',
-          mb: 4,
-          maxWidth: 640,
-        }}
-      >
-        Need to automate a manual workflow or build a custom system for your business? I partner
-        with teams and business owners to ship practical, production-ready web software.
-      </Typography>
-
       <Box
         sx={{
           display: 'grid',
@@ -73,7 +46,7 @@ export default function Services({ services = defaultServices }: { services?: Se
           >
             <Box>
               <Box sx={{ mb: 1.5 }}>
-                {iconMap[service.id] ?? (
+                {SERVICE_ICONS[service.id] ?? (
                   <AutoModeOutlinedIcon sx={{ color: 'primary.main', fontSize: 24 }} />
                 )}
               </Box>
@@ -99,16 +72,13 @@ export default function Services({ services = defaultServices }: { services?: Se
                   label={item}
                   size="small"
                   variant="outlined"
-                  sx={{
-                    borderColor: 'divider',
-                    color: 'secondary.main',
-                  }}
+                  sx={{ borderColor: 'divider', color: 'secondary.main' }}
                 />
               ))}
             </Stack>
           </Box>
         ))}
       </Box>
-    </Box>
+    </PortfolioSection>
   );
 }

@@ -1,5 +1,5 @@
 import { requireAdminOrSetup } from '@/lib/auth';
-import { getPortfolioRecord } from '@/lib/portfolio';
+import { fetchPortfolioRecordUncached } from '@/lib/portfolio';
 import { getAnalyticsSummary } from '@/lib/analytics';
 import DbSetupNotice from '@/components/admin/DbSetupNotice';
 import AdminShell from '@/components/admin/AdminShell';
@@ -14,7 +14,7 @@ export default async function AdminDashboardPage() {
   }
 
   const [record, analytics] = await Promise.all([
-    getPortfolioRecord(),
+    fetchPortfolioRecordUncached(),
     getAnalyticsSummary('30d'),
   ]);
 

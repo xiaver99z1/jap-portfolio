@@ -2,6 +2,7 @@
 
 import { Box, Typography, Stack } from '@mui/material';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import PortfolioSection from './PortfolioSection';
 import { education as defaultEducation, type EducationData } from '@/data/resume';
 
 export default function Education({
@@ -10,25 +11,12 @@ export default function Education({
   education?: EducationData;
 }) {
   return (
-    <Box
-      component="section"
+    <PortfolioSection
       id="education"
-      sx={{
-        py: { xs: 6, md: 8 },
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        scrollMarginTop: '76px',
-      }}
+      prompt="> cat education.log"
+      title="Education"
+      borderTop
     >
-      <Typography
-        sx={{ fontFamily: 'var(--font-mono)', color: 'secondary.main', fontSize: '0.85rem', mb: 1 }}
-      >
-        {'> cat education.log'}
-      </Typography>
-      <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, mb: 4 }}>
-        Education
-      </Typography>
-
       <Stack
         direction="row"
         spacing={2.5}
@@ -53,6 +41,6 @@ export default function Education({
           </Typography>
         </Box>
       </Stack>
-    </Box>
+    </PortfolioSection>
   );
 }

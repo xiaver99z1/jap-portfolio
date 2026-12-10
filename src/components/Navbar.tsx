@@ -12,14 +12,7 @@ import {
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import BrandLogo from './BrandLogo';
-
-const navLinks = [
-  { label: 'Services', href: '#services' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Education', href: '#education' },
-  { label: 'Contact', href: '#contact' },
-];
+import { NAV_LINKS } from '@/lib/constants';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -66,7 +59,7 @@ export default function Navbar() {
               alignItems: 'center',
             }}
           >
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <MLink
                 key={link.href}
                 href={link.href}
@@ -115,7 +108,7 @@ export default function Navbar() {
               borderColor: 'divider',
             }}
           >
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <MLink
                 key={link.href}
                 href={link.href}

@@ -1,7 +1,8 @@
 'use client';
 
-import { Box, Typography, Stack, Button } from '@mui/material';
+import { Typography, Stack, Button } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import PortfolioSection from './PortfolioSection';
 import {
   profile as defaultProfile,
   contactSection as defaultContact,
@@ -17,37 +18,17 @@ export default function Contact({
   contact?: ContactSectionData;
 }) {
   return (
-    <Box
-      component="section"
+    <PortfolioSection
       id="contact"
-      sx={{
-        py: { xs: 8, md: 10 },
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        textAlign: { xs: 'left', sm: 'center' },
-        scrollMarginTop: '76px',
-      }}
+      prompt="> echo 'let's build something'"
+      title={contact.heading}
+      subtitle={contact.description}
+      subtitleMaxWidth={560}
+      titleMarginBottom={2}
+      borderTop
+      centered
+      sx={{ py: { xs: 8, md: 10 } }}
     >
-      <Typography
-        sx={{ fontFamily: 'var(--font-mono)', color: 'secondary.main', fontSize: '0.85rem', mb: 1 }}
-      >
-        {"> echo 'let's build something'"}
-      </Typography>
-      <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, mb: 2 }}>
-        {contact.heading}
-      </Typography>
-      <Typography
-        sx={{
-          color: 'text.secondary',
-          mb: 4,
-          maxWidth: 560,
-          mx: { sm: 'auto' },
-          textAlign: { xs: 'justify', sm: 'center' },
-        }}
-      >
-        {contact.description}
-      </Typography>
-
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1.5}
@@ -73,6 +54,6 @@ export default function Contact({
       >
         © {new Date().getFullYear()} {profile.name} — built with Next.js &amp; Material UI
       </Typography>
-    </Box>
+    </PortfolioSection>
   );
 }

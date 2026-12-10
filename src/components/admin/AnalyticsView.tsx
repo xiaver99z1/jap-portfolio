@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import {
   Box,
@@ -24,9 +25,10 @@ import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import DevicesOutlinedIcon from '@mui/icons-material/DevicesOutlined';
+import KpiStatCard from '@/components/admin/KpiStatCard';
+import DonutChartCard from '@/components/admin/DonutChartCard';
+import { ADMIN_TOKENS, CHART_PALETTE } from '@/lib/constants';
 import type { AnalyticsRange, AnalyticsSummary, BreakdownRow } from '@/lib/analytics';
-
-const DONUT_COLORS = ['#1877F2', '#FFAB00', '#5E35B1', '#FF5630', '#00A76F', '#00B8D9', '#637381'];
 
 const RANGE_OPTIONS: Array<{ value: AnalyticsRange; label: string }> = [
   { value: '7d', label: '7 Days' },
@@ -34,26 +36,6 @@ const RANGE_OPTIONS: Array<{ value: AnalyticsRange; label: string }> = [
   { value: '90d', label: '90 Days' },
   { value: 'all', label: 'All Time' },
 ];
-
-function Sparkline({ color, points }: { color: string; points: string }) {
-  return (
-    <Box
-      component="svg"
-      viewBox="0 0 80 32"
-      sx={{ width: 72, height: 28, overflow: 'visible', flexShrink: 0 }}
-      aria-hidden="true"
-    >
-      <polyline
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={points}
-      />
-    </Box>
-  );
-}
 
 function BreakdownList({
   rows,
@@ -98,11 +80,8 @@ function BreakdownList({
             sx={{
               height: 6,
               borderRadius: 3,
-              bgcolor: '#EEF2F6',
-              '& .MuiLinearProgress-bar': {
-                borderRadius: 3,
-                bgcolor: barColor,
-              },
+              bgcolor: ADMIN_TOKENS.border,
+              '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: barColor },
             }}
           />
         </Box>
@@ -115,87 +94,24 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
   const topCountry = summary.countries[0];
   const topReferrer = summary.referrers[0];
 
-  const maxDaily = Math.max(
-    ...summary.dailySeries.map((p) => Math.max(p.views, p.visitors)),
-    1
+  const maxDaily = useMemo(
+    () => Math.max(...summary.dailySeries.map((p) => Math.max(p.views, p.visitors)), 1),
+    [summary.dailySeries]
   );
 
-  // Donut chart for countries
-  const radius = 64;
-  const circumference = 2 * Math.PI * radius;
-  const totalCountryViews = summary.countries.reduce((s, r) => s + r.count, 0) || 1;
-  const countrySegments = summary.countries.slice(0, 6).reduce<
-    Array<{
-      label: string;
-      count: number;
-      percentage: number;
-      color: string;
-      dashArray: string;
-      dashOffset: number;
-    }>
-  >((acc, row, index) => {
-    const prevLen = acc.reduce(
-      (sum, item) => sum + (item.count / totalCountryViews) * circumference,
-      0
-    );
-    const segLen = (row.count / totalCountryViews) * circumference;
-    acc.push({
-      label: row.label,
-      count: row.count,
-      percentage: row.percentage,
-      color: DONUT_COLORS[index % DONUT_COLORS.length],
-      dashArray: `${segLen} ${circumference - segLen}`,
-      dashOffset: -prevLen,
-    });
-    return acc;
-  }, []);
-
-  const kpiCards = [
-    {
-      label: 'Total Visits',
-      value: summary.totalViews.toLocaleString(),
-      tag: `${summary.todayViews} in 24h`,
-      icon: <VisibilityOutlinedIcon sx={{ fontSize: 26, color: '#0C53B7' }} />,
-      bg: 'linear-gradient(135deg, rgba(208, 242, 255, 0.95) 0%, rgba(232, 246, 255, 0.75) 100%)',
-      textColor: '#04297A',
-      sparkColor: '#1877F2',
-      sparkPoints: '2,26 16,20 30,22 44,12 58,15 76,6',
-    },
-    {
-      label: 'Unique Visitors',
-      value: summary.uniqueVisitors.toLocaleString(),
-      tag: 'Cookieless',
-      icon: <PeopleOutlineOutlinedIcon sx={{ fontSize: 26, color: '#5119B7' }} />,
-      bg: 'linear-gradient(135deg, rgba(239, 214, 255, 0.95) 0%, rgba(247, 236, 255, 0.75) 100%)',
-      textColor: '#27097A',
-      sparkColor: '#8E33FF',
-      sparkPoints: '2,24 18,18 32,20 48,11 62,13 76,5',
-    },
-    {
-      label: 'Top Location',
-      value: topCountry ? topCountry.label : '—',
-      tag: topCountry ? `${topCountry.percentage}% of visits` : 'No data yet',
-      icon: <PublicOutlinedIcon sx={{ fontSize: 26, color: '#B76E00' }} />,
-      bg: 'linear-gradient(135deg, rgba(255, 245, 204, 0.95) 0%, rgba(255, 251, 235, 0.75) 100%)',
-      textColor: '#7A4100',
-      sparkColor: '#FFAB00',
-      sparkPoints: '2,22 18,24 32,16 48,18 62,10 76,12',
-    },
-    {
-      label: 'Top Source',
-      value: topReferrer ? topReferrer.label : 'Direct',
-      tag: topReferrer ? `${topReferrer.count} visits` : 'No data yet',
-      icon: <LanguageOutlinedIcon sx={{ fontSize: 26, color: '#B71D18' }} />,
-      bg: 'linear-gradient(135deg, rgba(255, 233, 213, 0.95) 0%, rgba(255, 245, 236, 0.75) 100%)',
-      textColor: '#7A0916',
-      sparkColor: '#FF5630',
-      sparkPoints: '2,26 16,22 30,18 46,20 60,10 76,8',
-    },
-  ];
+  const countrySegments = useMemo(
+    () =>
+      summary.countries.slice(0, 6).map((row, index) => ({
+        label: row.label,
+        value: row.count,
+        legendText: `${row.label} (${row.percentage}%)`,
+        color: CHART_PALETTE[index % CHART_PALETTE.length],
+      })),
+    [summary.countries]
+  );
 
   return (
     <Box>
-      {/* Header + Range Switcher */}
       <Box
         sx={{
           display: 'flex',
@@ -216,7 +132,16 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={0.75} sx={{ bgcolor: '#FFFFFF', p: 0.5, borderRadius: 2.5, border: '1px solid #EEF2F6' }}>
+        <Stack
+          direction="row"
+          spacing={0.75}
+          sx={{
+            bgcolor: '#FFFFFF',
+            p: 0.5,
+            borderRadius: 2.5,
+            border: `1px solid ${ADMIN_TOKENS.border}`,
+          }}
+        >
           {RANGE_OPTIONS.map((opt) => {
             const active = summary.range === opt.value;
             return (
@@ -230,10 +155,10 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
                   py: 0.6,
                   borderRadius: 2,
                   fontSize: '0.8rem',
-                  bgcolor: active ? '#EDE7F6' : 'transparent',
-                  color: active ? '#5E35B1' : '#637381',
+                  bgcolor: active ? ADMIN_TOKENS.accentSoft : 'transparent',
+                  color: active ? ADMIN_TOKENS.accent : '#637381',
                   fontWeight: active ? 700 : 500,
-                  '&:hover': { bgcolor: active ? '#EDE7F6' : '#F4F6F8' },
+                  '&:hover': { bgcolor: active ? ADMIN_TOKENS.accentSoft : '#F4F6F8' },
                 }}
               >
                 {opt.label}
@@ -247,68 +172,42 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, 1fr)',
-            lg: 'repeat(4, 1fr)',
-          },
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
           gap: 3,
           mb: 3,
         }}
       >
-        {kpiCards.map((card) => (
-          <Card
-            key={card.label}
-            sx={{
-              background: card.bg,
-              color: card.textColor,
-              boxShadow: 'none',
-            }}
-          >
-            <CardContent sx={{ p: 3 }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  justifyContent: 'space-between',
-                  mb: 2.25,
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 46,
-                    height: 46,
-                    borderRadius: 2.5,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    bgcolor: 'rgba(255, 255, 255, 0.65)',
-                  }}
-                >
-                  {card.icon}
-                </Box>
-                <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.85, pt: 0.5 }}>
-                  {card.tag}
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1 }}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, opacity: 0.8, mb: 0.5 }}>
-                    {card.label}
-                  </Typography>
-                  <Typography variant="h4" noWrap sx={{ fontWeight: 700, lineHeight: 1.15, fontSize: '1.65rem' }}>
-                    {card.value}
-                  </Typography>
-                </Box>
-                <Sparkline color={card.sparkColor} points={card.sparkPoints} />
-              </Box>
-            </CardContent>
-          </Card>
-        ))}
+        <KpiStatCard
+          variant="sky"
+          label="Total Visits"
+          value={summary.totalViews.toLocaleString()}
+          tag={`${summary.todayViews} in 24h`}
+          icon={<VisibilityOutlinedIcon sx={{ fontSize: 26 }} />}
+        />
+        <KpiStatCard
+          variant="lavender"
+          label="Unique Visitors"
+          value={summary.uniqueVisitors.toLocaleString()}
+          tag="Cookieless"
+          icon={<PeopleOutlineOutlinedIcon sx={{ fontSize: 26 }} />}
+        />
+        <KpiStatCard
+          variant="amber"
+          label="Top Location"
+          value={topCountry ? topCountry.label : '—'}
+          tag={topCountry ? `${topCountry.percentage}% of visits` : 'No data yet'}
+          icon={<PublicOutlinedIcon sx={{ fontSize: 26 }} />}
+        />
+        <KpiStatCard
+          variant="coral"
+          label="Top Source"
+          value={topReferrer ? topReferrer.label : 'Direct'}
+          tag={topReferrer ? `${topReferrer.count} visits` : 'No data yet'}
+          icon={<LanguageOutlinedIcon sx={{ fontSize: 26 }} />}
+        />
       </Box>
 
-      {/* Main Charts Row: Visits by Country + Website Visits Over Time */}
+      {/* Main Charts Row */}
       <Box
         sx={{
           display: 'grid',
@@ -317,95 +216,15 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
           mb: 3,
         }}
       >
-        {/* Current Visits by Country (Donut) */}
-        <Card>
-          <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ mb: 0.5 }}>
-              Current visits by location
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-              Detected automatically from edge CDN headers (zero latency, no IP stored)
-            </Typography>
+        <DonutChartCard
+          title="Current visits by location"
+          subtitle="Detected automatically from edge CDN headers (zero latency, no IP stored)"
+          centerValue={summary.countries.length}
+          centerLabel="Regions"
+          segments={countrySegments}
+          emptyMessage="No visits recorded yet. Open your live portfolio page to see visits appear here!"
+        />
 
-            {countrySegments.length > 0 ? (
-              <>
-                <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}>
-                  <Box sx={{ position: 'relative', width: 180, height: 180 }}>
-                    <Box
-                      component="svg"
-                      viewBox="0 0 180 180"
-                      sx={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}
-                    >
-                      {countrySegments.map((seg) => (
-                        <circle
-                          key={seg.label}
-                          cx="90"
-                          cy="90"
-                          r={radius}
-                          fill="transparent"
-                          stroke={seg.color}
-                          strokeWidth="24"
-                          strokeDasharray={seg.dashArray}
-                          strokeDashoffset={seg.dashOffset}
-                        />
-                      ))}
-                    </Box>
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Typography variant="h4" sx={{ fontWeight: 700, lineHeight: 1 }}>
-                        {summary.countries.length}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Regions
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-
-                <Divider sx={{ my: 2 }} />
-
-                <Stack
-                  direction="row"
-                  spacing={1.5}
-                  useFlexGap
-                  sx={{ flexWrap: 'wrap', justifyContent: 'center' }}
-                >
-                  {countrySegments.map((seg) => (
-                    <Box key={seg.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                      <Box
-                        sx={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: '50%',
-                          bgcolor: seg.color,
-                        }}
-                      />
-                      <Typography variant="caption" sx={{ color: '#1C252E', fontWeight: 500 }}>
-                        {seg.label} ({seg.percentage}%)
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              </>
-            ) : (
-              <Box sx={{ py: 6, textAlign: 'center' }}>
-                <Typography variant="body2" color="text.secondary">
-                  No visits recorded yet. Open your live portfolio page to see visits appear here!
-                </Typography>
-              </Box>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Website Visits Over Time (Bar Chart) */}
         <Card>
           <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box
@@ -459,7 +278,9 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
                 const visPct =
                   pt.visitors > 0 ? Math.max(8, Math.round((pt.visitors / maxDaily) * 100)) : 2;
                 const showLabel =
-                  summary.dailySeries.length <= 14 || idx % 3 === 0 || idx === summary.dailySeries.length - 1;
+                  summary.dailySeries.length <= 14 ||
+                  idx % 3 === 0 ||
+                  idx === summary.dailySeries.length - 1;
 
                 return (
                   <Box
@@ -472,14 +293,7 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
                       minWidth: 22,
                     }}
                   >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'flex-end',
-                        gap: 0.4,
-                        height: 175,
-                      }}
-                    >
+                    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.4, height: 175 }}>
                       <Box
                         title={`${pt.label}: ${pt.views} views`}
                         sx={{
@@ -494,7 +308,7 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
                         sx={{
                           width: { xs: 7, sm: 11 },
                           height: `${visPct}%`,
-                          bgcolor: pt.visitors > 0 ? '#74CAFF' : '#EEF2F6',
+                          bgcolor: pt.visitors > 0 ? '#74CAFF' : ADMIN_TOKENS.border,
                           borderRadius: '4px 4px 0 0',
                         }}
                       />
@@ -519,7 +333,7 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
         </Card>
       </Box>
 
-      {/* Secondary Breakdowns: Countries/Cities, Referrers, Devices */}
+      {/* Secondary Breakdowns */}
       <Box
         sx={{
           display: 'grid',
@@ -536,7 +350,7 @@ export default function AnalyticsView({ summary }: { summary: AnalyticsSummary }
             <BreakdownList
               rows={summary.cities.length > 0 ? summary.cities : summary.countries}
               emptyLabel="Location breakdown will appear once visitors arrive."
-              barColor="#5E35B1"
+              barColor={ADMIN_TOKENS.accent}
             />
           </CardContent>
         </Card>

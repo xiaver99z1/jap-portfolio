@@ -23,10 +23,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const siteUrl =
+  process.env.APP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : 'http://localhost:3000');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'John April Serafico — Full Stack Developer',
   description:
-    'Full Stack Web Developer with 10+ years building production systems across React, Next.js, Spring Boot, Laravel, MySQL, and PostgreSQL.',
+    'Full Stack Web Developer with 10+ years building production systems across React, Next.js, TanStack Start, Spring Boot, Laravel, MySQL, and PostgreSQL.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

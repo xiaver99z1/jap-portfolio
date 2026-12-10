@@ -32,19 +32,10 @@ import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import type { PortfolioData, ExperienceEntry, ServiceItem, SkillRow } from '@/data/resume';
 import { defaultPortfolioData } from '@/data/resume';
+import { CMS_TAB_KEYS, SKILL_CATEGORIES, type CmsTabKey } from '@/lib/constants';
 import { saveCmsContentAction, resetCmsContentAction } from '@/app/admin/actions';
 
-const TAB_KEYS = ['profile', 'services', 'experience', 'skills', 'education', 'contact'] as const;
-type TabKey = (typeof TAB_KEYS)[number];
-
-const SKILL_CATEGORIES = [
-  'frontend',
-  'backend',
-  'database',
-  'cloud & devops',
-  'integrations',
-  'tooling',
-];
+type TabKey = CmsTabKey;
 
 type CmsEditorProps = {
   initialData: PortfolioData;
@@ -76,7 +67,7 @@ export default function CmsEditor({
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlTab = searchParams.get('tab') ?? initialTab;
-  const tab: TabKey = TAB_KEYS.includes(urlTab as TabKey) ? (urlTab as TabKey) : 'profile';
+  const tab: TabKey = CMS_TAB_KEYS.includes(urlTab as TabKey) ? (urlTab as TabKey) : 'profile';
 
   const setTab = (next: TabKey) => {
     router.replace(`/admin/cms?tab=${next}`, { scroll: false });

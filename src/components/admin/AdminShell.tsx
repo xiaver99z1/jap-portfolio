@@ -32,9 +32,10 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import BrandLogo from '@/components/BrandLogo';
+import { ADMIN_TOKENS, LAYOUT } from '@/lib/constants';
 import { logoutAdminAction } from '@/app/admin/actions';
 
-const DRAWER_WIDTH = 260;
+const DRAWER_WIDTH = LAYOUT.ADMIN_DRAWER_WIDTH;
 
 type AdminShellProps = {
   userEmail: string;
@@ -266,7 +267,7 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
         display: 'flex',
         flexDirection: 'column',
         bgcolor: '#FFFFFF',
-        borderRight: '1px solid #EEF2F6',
+        borderRight: `1px solid ${ADMIN_TOKENS.border}`,
       }}
     >
       {/* Berry-style header row with logo + soft purple menu toggle */}

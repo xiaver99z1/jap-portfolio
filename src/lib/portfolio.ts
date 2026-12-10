@@ -1,6 +1,9 @@
 import 'server-only';
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 import { ensureSchema, getSql, isDatabaseConfigured } from './db';
+import { CACHE_TAGS } from './constants';
 import { defaultPortfolioData, type PortfolioData } from '@/data/resume';
 
 export const portfolioDataSchema = z.object({
@@ -79,7 +82,7 @@ function mergeWithDefaults(raw: Partial<PortfolioData> | null | undefined): Port
   };
 }
 
-export async function getPortfolioRecord(): Promise<PortfolioRecord> {
+export async function fetchPortfolioRecordUncached(): Promise<PortfolioRecord> {
   if (!isDatabaseConfigured()) {
     return {
       data: defaultPortfolioData,
@@ -133,10 +136,24 @@ export async function getPortfolioRecord(): Promise<PortfolioRecord> {
   }
 }
 
-export async function getPortfolioData(): Promise<PortfolioData> {
+const getCachedPortfolioRecord = unstable_cache(
+  fetchPortfolioRecordUncached,
+  ['portfolio-content-v1'],
+  {
+    tags: [CACHE_TAGS.PORTFOLIO],
+    revalidate: 3600,
+  }
+);
+
+// Per-request React.cache + cross-request Next.js Data Cache (invalidated immediately on CMS save)
+export const getPortfolioRecord = cache(async (): Promise<PortfolioRecord> => {
+  return getCachedPortfolioRecord();
+});
+
+export const getPortfolioData = cache(async (): Promise<PortfolioData> => {
   const record = await getPortfolioRecord();
   return record.data;
-}
+});
 
 export async function savePortfolioData(
   data: PortfolioData,

@@ -1,9 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { CACHE_TAGS, PASSWORD_CONSTRAINTS } from '@/lib/constants';
 import { ensureSchema, getSql, isDatabaseConfigured } from '@/lib/db';
 import {
   consumePasswordResetToken,
@@ -66,9 +67,12 @@ const changePasswordSchema = z
     currentPassword: z.string().min(1, 'Current password is required.'),
     newPassword: z
       .string()
-      .min(8, 'New password must be at least 8 characters long.')
-      .regex(/[A-Za-z]/, 'New password must include at least one letter.')
-      .regex(/[0-9]/, 'New password must include at least one number.'),
+      .min(
+        PASSWORD_CONSTRAINTS.minLength,
+        `New password must be at least ${PASSWORD_CONSTRAINTS.minLength} characters long.`
+      )
+      .regex(PASSWORD_CONSTRAINTS.letterRegex, 'New password must include at least one letter.')
+      .regex(PASSWORD_CONSTRAINTS.numberRegex, 'New password must include at least one number.'),
     confirmPassword: z.string().min(1, 'Please confirm your new password.'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -368,6 +372,7 @@ export async function saveCmsContentAction(payload: PortfolioData): Promise<Save
 
   try {
     const result = await savePortfolioData(payload, admin.email);
+    revalidateTag(CACHE_TAGS.PORTFOLIO, 'max');
     revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/cms');
@@ -397,6 +402,7 @@ export async function resetCmsContentAction(): Promise<SaveCmsResult> {
 
   try {
     const result = await savePortfolioData(defaultPortfolioData, admin.email);
+    revalidateTag(CACHE_TAGS.PORTFOLIO, 'max');
     revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/cms');

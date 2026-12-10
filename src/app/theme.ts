@@ -57,6 +57,13 @@ const theme = createTheme({
   },
   shape: { borderRadius: 4 },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        html: {
+          scrollBehavior: 'smooth',
+        },
+      },
+    },
     MuiChip: {
       styleOverrides: {
         root: {

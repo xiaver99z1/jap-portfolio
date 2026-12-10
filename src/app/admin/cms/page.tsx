@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { requireAdminOrSetup } from '@/lib/auth';
-import { getPortfolioRecord } from '@/lib/portfolio';
+import { fetchPortfolioRecordUncached } from '@/lib/portfolio';
 import DbSetupNotice from '@/components/admin/DbSetupNotice';
 import AdminShell from '@/components/admin/AdminShell';
 import CmsEditor from '@/components/admin/CmsEditor';
@@ -17,7 +17,7 @@ export default async function AdminCmsPage({
     return <DbSetupNotice />;
   }
 
-  const [record, params] = await Promise.all([getPortfolioRecord(), searchParams]);
+  const [record, params] = await Promise.all([fetchPortfolioRecordUncached(), searchParams]);
 
   return (
     <AdminShell userEmail={auth.user.email}>

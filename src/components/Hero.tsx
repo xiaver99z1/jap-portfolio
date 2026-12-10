@@ -147,7 +147,8 @@ export default function Hero({ profile = defaultProfile }: { profile?: ProfileDa
                 alt={profile.name}
                 fill
                 priority
-                sizes="(max-width: 600px) 148px, (max-width: 900px) 180px, 224px"
+                quality={85}
+                sizes="(max-width: 600px) 168px, (max-width: 900px) 184px, 224px"
                 style={{ objectFit: 'cover', objectPosition: 'center top' }}
               />
             ) : (

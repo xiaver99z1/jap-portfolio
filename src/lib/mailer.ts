@@ -8,11 +8,7 @@ export type MailSendResult =
 export function isEmailProviderConfigured(): boolean {
   if (process.env.RESEND_API_KEY?.trim()) return true;
   if (process.env.SENDGRID_API_KEY?.trim()) return true;
-  if (
-    process.env.SMTP_HOST?.trim() &&
-    process.env.SMTP_USER?.trim() &&
-    process.env.SMTP_PASS?.trim()
-  ) {
+  if (process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim()) {
     return true;
   }
   return false;
@@ -142,14 +138,14 @@ export async function sendPasswordResetEmail(
     return { ok: true, provider: 'sendgrid' };
   }
 
-  // 3. SMTP (Gmail App Password or custom SMTP)
-  const smtpHost = process.env.SMTP_HOST?.trim();
+  // 3. SMTP (defaults to Gmail when only SMTP_USER & SMTP_PASS are set)
   const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  if (smtpHost && smtpUser && smtpPass) {
+  const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, '');
+  if (smtpUser && smtpPass) {
+    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
     const port = Number(process.env.SMTP_PORT || 465);
     const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
-    const from = process.env.EMAIL_FROM?.trim() || smtpUser;
+    const from = process.env.EMAIL_FROM?.trim() || `JAP.dev Admin <${smtpUser}>`;
 
     try {
       const transporter = nodemailer.createTransport({
@@ -162,7 +158,7 @@ export async function sendPasswordResetEmail(
       return { ok: true, provider: 'smtp' };
     } catch (error) {
       console.error('SMTP email error:', error);
-      return { ok: false, error: 'Failed to send reset email via SMTP.' };
+      return { ok: false, error: 'Failed to send reset email via SMTP. Check SMTP_USER and SMTP_PASS.' };
     }
   }
 

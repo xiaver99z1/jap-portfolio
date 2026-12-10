@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -87,7 +88,7 @@ export async function destroySession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-export async function getCurrentAdmin(): Promise<AdminUser | null> {
+export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
   if (!isDatabaseConfigured()) {
     return null;
   }
@@ -119,7 +120,7 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
     console.error('Failed to verify admin session:', error);
     return null;
   }
-}
+});
 
 export async function requireAdminOrSetup(): Promise<
   | { status: 'no_db' }
