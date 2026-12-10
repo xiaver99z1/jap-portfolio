@@ -71,6 +71,7 @@ export default function Hero({ profile = defaultProfile }: { profile?: ProfileDa
               maxWidth: 600,
               fontSize: '1.02rem',
               lineHeight: 1.7,
+              textAlign: 'justify',
               mb: 4,
             }}
           >
@@ -123,14 +124,15 @@ export default function Hero({ profile = defaultProfile }: { profile?: ProfileDa
           sx={{
             position: 'relative',
             flexShrink: 0,
-            alignSelf: { xs: 'flex-start', md: 'center' },
+            alignSelf: 'center',
+            mx: { xs: 'auto', md: 0 },
           }}
         >
           <Box
             sx={{
               position: 'relative',
-              width: { xs: 148, sm: 180, md: 224 },
-              height: { xs: 148, sm: 180, md: 224 },
+              width: { xs: 168, sm: 184, md: 224 },
+              height: { xs: 168, sm: 184, md: 224 },
               borderRadius: 3,
               overflow: 'hidden',
               border: '2px solid',

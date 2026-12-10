@@ -13,7 +13,12 @@ export default function Education({
     <Box
       component="section"
       id="education"
-      sx={{ py: { xs: 6, md: 8 }, borderTop: '1px solid', borderColor: 'divider' }}
+      sx={{
+        py: { xs: 6, md: 8 },
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        scrollMarginTop: '76px',
+      }}
     >
       <Typography
         sx={{ fontFamily: 'var(--font-mono)', color: 'secondary.main', fontSize: '0.85rem', mb: 1 }}

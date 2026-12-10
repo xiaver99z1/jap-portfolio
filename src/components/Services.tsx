@@ -17,7 +17,12 @@ export default function Services({ services = defaultServices }: { services?: Se
     <Box
       component="section"
       id="services"
-      sx={{ py: { xs: 6, md: 8 }, borderBottom: '1px solid', borderColor: 'divider' }}
+      sx={{
+        py: { xs: 6, md: 8 },
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+        scrollMarginTop: '76px',
+      }}
     >
       <Typography
         sx={{
@@ -32,7 +37,15 @@ export default function Services({ services = defaultServices }: { services?: Se
       <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, mb: 1 }}>
         Open for Projects &amp; Automation
       </Typography>
-      <Typography sx={{ color: 'text.secondary', fontSize: '0.95rem', mb: 4, maxWidth: 640 }}>
+      <Typography
+        sx={{
+          color: 'text.secondary',
+          fontSize: '0.95rem',
+          textAlign: 'justify',
+          mb: 4,
+          maxWidth: 640,
+        }}
+      >
         Need to automate a manual workflow or build a custom system for your business? I partner
         with teams and business owners to ship practical, production-ready web software.
       </Typography>
@@ -67,7 +80,14 @@ export default function Services({ services = defaultServices }: { services?: Se
               <Typography variant="h4" sx={{ fontSize: '1.1rem', mb: 1 }}>
                 {service.title}
               </Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', lineHeight: 1.65 }}>
+              <Typography
+                sx={{
+                  color: 'text.secondary',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.65,
+                  textAlign: 'justify',
+                }}
+              >
                 {service.description}
               </Typography>
             </Box>

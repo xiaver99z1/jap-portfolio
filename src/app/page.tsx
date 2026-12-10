@@ -15,15 +15,17 @@ export default async function Home() {
   const data = await getPortfolioData();
 
   return (
-    <Container maxWidth="md">
+    <>
       <PageViewTracker />
       <Navbar />
-      <Hero profile={data.profile} />
-      <Services services={data.services} />
-      <Experience experience={data.experience} />
-      <Skills skillsTable={data.skillsTable} />
-      <Education education={data.education} />
-      <Contact profile={data.profile} contact={data.contact} />
-    </Container>
+      <Container maxWidth="md">
+        <Hero profile={data.profile} />
+        <Services services={data.services} />
+        <Experience experience={data.experience} />
+        <Skills skillsTable={data.skillsTable} />
+        <Education education={data.education} />
+        <Contact profile={data.profile} contact={data.contact} />
+      </Container>
+    </>
   );
 }

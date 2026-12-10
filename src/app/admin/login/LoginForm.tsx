@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import Link from 'next/link';
 import {
   Box,
   Card,
@@ -19,7 +20,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import BrandLogo from '@/components/BrandLogo';
 import { loginAdminAction } from '@/app/admin/actions';
 
-export default function LoginForm() {
+export default function LoginForm({ resetSuccess = false }: { resetSuccess?: boolean }) {
   const [state, action, pending] = useActionState(loginAdminAction, undefined);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -47,6 +48,12 @@ export default function LoginForm() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Manage your portfolio content stored in Neon PostgreSQL.
           </Typography>
+
+          {resetSuccess && !state?.error && (
+            <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2 }}>
+              Password updated successfully. Sign in with your new password.
+            </Alert>
+          )}
 
           {state?.error && (
             <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
@@ -92,6 +99,18 @@ export default function LoginForm() {
                   },
                 }}
               />
+
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: -1 }}>
+                <MLink
+                  component={Link}
+                  href="/admin/forgot-password"
+                  underline="hover"
+                  variant="body2"
+                  sx={{ color: '#5E35B1', fontWeight: 500 }}
+                >
+                  Forgot password?
+                </MLink>
+              </Box>
 
               <Button
                 type="submit"

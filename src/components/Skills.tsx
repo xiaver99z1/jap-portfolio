@@ -44,7 +44,12 @@ export default function Skills({
     <Box
       component="section"
       id="skills"
-      sx={{ py: { xs: 6, md: 8 }, borderTop: '1px solid', borderColor: 'divider' }}
+      sx={{
+        py: { xs: 6, md: 8 },
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        scrollMarginTop: '76px',
+      }}
     >
       <Typography
         sx={{ fontFamily: 'var(--font-mono)', color: 'secondary.main', fontSize: '0.85rem', mb: 1 }}
@@ -54,7 +59,15 @@ export default function Skills({
       <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, mb: 1 }}>
         Skills &amp; Stack
       </Typography>
-      <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', mb: 4, maxWidth: 620 }}>
+      <Typography
+        sx={{
+          color: 'text.secondary',
+          fontSize: '0.85rem',
+          textAlign: 'justify',
+          mb: 4,
+          maxWidth: 620,
+        }}
+      >
         Years of experience and last-used dates are computed from actual role history, not
         estimated. Techs without a dated role in my history are shown with a baseline rating.
       </Typography>

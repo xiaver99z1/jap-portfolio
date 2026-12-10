@@ -10,7 +10,7 @@ export default function Experience({
   experience?: ExperienceEntry[];
 }) {
   return (
-    <Box component="section" id="experience" sx={{ py: { xs: 6, md: 8 } }}>
+    <Box component="section" id="experience" sx={{ py: { xs: 6, md: 8 }, scrollMarginTop: '76px' }}>
       <Typography
         sx={{
           fontFamily: 'var(--font-mono)',
@@ -105,7 +105,7 @@ export default function Experience({
                 )}
               </Stack>
 
-              <Typography sx={{ color: 'text.secondary', mb: 1.5, lineHeight: 1.7 }}>
+              <Typography sx={{ color: 'text.secondary', mb: 1.5, lineHeight: 1.7, textAlign: 'justify' }}>
                 {job.summary}
               </Typography>
 

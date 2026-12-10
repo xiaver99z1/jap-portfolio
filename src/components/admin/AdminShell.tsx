@@ -16,6 +16,7 @@ import {
   Button,
   Divider,
   Tooltip,
+  Popover,
 } from '@mui/material';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
@@ -29,6 +30,7 @@ import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import BrandLogo from '@/components/BrandLogo';
 import { logoutAdminAction } from '@/app/admin/actions';
 
@@ -119,6 +121,12 @@ function SidebarNav({
     {
       title: 'Application',
       items: [
+        {
+          label: 'Account',
+          href: '/admin/account',
+          icon: <ManageAccountsOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: pathname.startsWith('/admin/account'),
+        },
         {
           label: 'View Live Site',
           href: '/',
@@ -246,8 +254,10 @@ function SidebarNav({
 export default function AdminShell({ userEmail, children }: AdminShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [desktopOpen, setDesktopOpen] = React.useState(true);
+  const [avatarAnchor, setAvatarAnchor] = React.useState<HTMLElement | null>(null);
 
   const initials = userEmail.slice(0, 2).toUpperCase();
+  const avatarMenuOpen = Boolean(avatarAnchor);
 
   const sidebarContent = (isMobile: boolean) => (
     <Box
@@ -423,21 +433,135 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
                 <OpenInNewOutlinedIcon fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title={userEmail}>
-              <Avatar
-                src="/profile.jpg"
-                alt="Admin avatar"
+            <Tooltip title="Account menu">
+              <IconButton
+                onClick={(e) => setAvatarAnchor(e.currentTarget)}
+                size="small"
+                aria-label="Open account menu"
+                aria-controls={avatarMenuOpen ? 'admin-account-popover' : undefined}
+                aria-haspopup="true"
+                aria-expanded={avatarMenuOpen ? 'true' : undefined}
                 sx={{
-                  width: 34,
-                  height: 34,
-                  bgcolor: '#5E35B1',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
+                  p: 0.35,
+                  border: '2px solid',
+                  borderColor: avatarMenuOpen ? '#5E35B1' : 'transparent',
+                  transition: 'border-color 0.15s ease',
+                  '&:hover': { borderColor: '#EDE7F6' },
                 }}
               >
-                {initials}
-              </Avatar>
+                <Avatar
+                  src="/profile.jpg"
+                  alt="Admin avatar"
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    bgcolor: '#5E35B1',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {initials}
+                </Avatar>
+              </IconButton>
             </Tooltip>
+
+            <Popover
+              id="admin-account-popover"
+              open={avatarMenuOpen}
+              anchorEl={avatarAnchor}
+              onClose={() => setAvatarAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+              slotProps={{
+                paper: {
+                  sx: {
+                    mt: 1,
+                    width: 240,
+                    borderRadius: 3,
+                    border: '1px solid #EEF2F6',
+                    boxShadow:
+                      '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.2)',
+                    overflow: 'hidden',
+                  },
+                },
+              }}
+            >
+              <Box sx={{ px: 2, py: 1.75, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                <Avatar
+                  src="/profile.jpg"
+                  alt="Admin avatar"
+                  sx={{ width: 38, height: 38, bgcolor: '#5E35B1', fontSize: '0.82rem' }}
+                >
+                  {initials}
+                </Avatar>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="subtitle2" noWrap sx={{ fontWeight: 700, color: '#121926' }}>
+                    Portfolio Admin
+                  </Typography>
+                  <Typography variant="caption" noWrap sx={{ display: 'block', color: '#697586' }}>
+                    {userEmail}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Divider sx={{ borderColor: '#EEF2F6' }} />
+
+              <List sx={{ p: 1 }}>
+                <ListItemButton
+                  component={Link}
+                  href="/admin/account"
+                  onClick={() => setAvatarAnchor(null)}
+                  sx={{
+                    flexGrow: 0,
+                    borderRadius: 2,
+                    py: 1,
+                    px: 1.5,
+                    color: '#364152',
+                    '&:hover': {
+                      bgcolor: '#EDE7F6',
+                      color: '#5E35B1',
+                      '& .MuiListItemIcon-root': { color: '#5E35B1' },
+                    },
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 34, color: '#697586' }}>
+                    <ManageAccountsOutlinedIcon sx={{ fontSize: 20 }} />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Account"
+                    slotProps={{ primary: { sx: { fontSize: '0.875rem', fontWeight: 500 } } }}
+                  />
+                </ListItemButton>
+
+                <Box component="form" action={logoutAdminAction}>
+                  <ListItemButton
+                    component="button"
+                    type="submit"
+                    sx={{
+                      width: '100%',
+                      flexGrow: 0,
+                      borderRadius: 2,
+                      py: 1,
+                      px: 1.5,
+                      color: '#364152',
+                      '&:hover': {
+                        bgcolor: 'rgba(255, 86, 48, 0.08)',
+                        color: '#B71D18',
+                        '& .MuiListItemIcon-root': { color: '#B71D18' },
+                      },
+                    }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 34, color: '#697586' }}>
+                      <LogoutOutlinedIcon sx={{ fontSize: 20 }} />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary="Sign out"
+                      slotProps={{ primary: { sx: { fontSize: '0.875rem', fontWeight: 500 } } }}
+                    />
+                  </ListItemButton>
+                </Box>
+              </List>
+            </Popover>
           </Box>
         </Box>
 

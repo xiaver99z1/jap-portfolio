@@ -25,6 +25,7 @@ export default function Contact({
         borderTop: '1px solid',
         borderColor: 'divider',
         textAlign: { xs: 'left', sm: 'center' },
+        scrollMarginTop: '76px',
       }}
     >
       <Typography
@@ -35,7 +36,15 @@ export default function Contact({
       <Typography variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, mb: 2 }}>
         {contact.heading}
       </Typography>
-      <Typography sx={{ color: 'text.secondary', mb: 4, maxWidth: 560, mx: { sm: 'auto' } }}>
+      <Typography
+        sx={{
+          color: 'text.secondary',
+          mb: 4,
+          maxWidth: 560,
+          mx: { sm: 'auto' },
+          textAlign: { xs: 'justify', sm: 'center' },
+        }}
+      >
         {contact.description}
       </Typography>
 

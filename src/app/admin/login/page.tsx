@@ -6,7 +6,11 @@ import LoginForm from './LoginForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string }>;
+}) {
   if (!isDatabaseConfigured()) {
     return <DbSetupNotice />;
   }
@@ -21,5 +25,7 @@ export default async function AdminLoginPage() {
     redirect('/admin');
   }
 
-  return <LoginForm />;
+  const params = await searchParams;
+
+  return <LoginForm resetSuccess={params.reset === 'success'} />;
 }
