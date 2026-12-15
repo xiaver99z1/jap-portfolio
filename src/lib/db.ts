@@ -87,6 +87,28 @@ export async function ensureSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_id
         ON password_reset_tokens (user_id)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS contact_messages (
+          id SERIAL PRIMARY KEY,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          company TEXT,
+          inquiry_type TEXT NOT NULL,
+          budget TEXT,
+          message TEXT NOT NULL,
+          ip_hash TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'unread',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at
+        ON contact_messages (created_at DESC)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_contact_messages_ip_created
+        ON contact_messages (ip_hash, created_at DESC)
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;

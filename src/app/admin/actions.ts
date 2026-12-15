@@ -4,8 +4,9 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { CACHE_TAGS, PASSWORD_CONSTRAINTS } from '@/lib/constants';
+import { CACHE_TAGS, PASSWORD_CONSTRAINTS, type MessageStatus } from '@/lib/constants';
 import { ensureSchema, getSql, isDatabaseConfigured } from '@/lib/db';
+import { deleteContactMessage, updateContactMessageStatus } from '@/lib/messages';
 import {
   consumePasswordResetToken,
   createPasswordResetToken,
@@ -411,4 +412,34 @@ export async function resetCmsContentAction(): Promise<SaveCmsResult> {
     console.error('Failed to reset CMS content:', error);
     return { ok: false, error: 'Failed to reset content.' };
   }
+}
+
+export async function updateMessageStatusAction(
+  id: number,
+  status: MessageStatus
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { ok: false, error: 'Unauthorized.' };
+  }
+  if (!['unread', 'read', 'archived'].includes(status)) {
+    return { ok: false, error: 'Invalid status.' };
+  }
+  await updateContactMessageStatus(id, status);
+  revalidatePath('/admin/messages');
+  revalidatePath('/admin');
+  return { ok: true };
+}
+
+export async function deleteMessageAction(
+  id: number
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { ok: false, error: 'Unauthorized.' };
+  }
+  await deleteContactMessage(id);
+  revalidatePath('/admin/messages');
+  revalidatePath('/admin');
+  return { ok: true };
 }

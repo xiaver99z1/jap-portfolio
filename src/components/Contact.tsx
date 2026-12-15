@@ -3,6 +3,7 @@
 import { Typography, Stack, Button } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import PortfolioSection from './PortfolioSection';
+import ContactForm from './ContactForm';
 import {
   profile as defaultProfile,
   contactSection as defaultContact,
@@ -29,14 +30,20 @@ export default function Contact({
       centered
       sx={{ py: { xs: 8, md: 10 } }}
     >
+      <ContactForm />
+
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1.5}
-        sx={{ justifyContent: { sm: 'center' }, mb: 6 }}
+        sx={{ justifyContent: 'center', alignItems: 'center', mb: 5 }}
       >
+        <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem' }}>
+          Or email me directly:
+        </Typography>
         <Button
-          variant="contained"
-          color="primary"
+          variant="outlined"
+          color="secondary"
+          size="small"
           startIcon={<EmailOutlinedIcon />}
           href={`mailto:${profile.email}`}
         >

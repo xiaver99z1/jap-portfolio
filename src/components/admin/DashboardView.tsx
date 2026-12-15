@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { Box, Card, CardContent, Typography, Stack, Button, Chip } from '@mui/material';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
@@ -17,9 +17,14 @@ import type { AnalyticsSummary } from '@/lib/analytics';
 type DashboardViewProps = {
   record: PortfolioRecord;
   analytics: AnalyticsSummary;
+  unreadMessages: number;
 };
 
-export default function DashboardView({ record, analytics }: DashboardViewProps) {
+export default function DashboardView({
+  record,
+  analytics,
+  unreadMessages,
+}: DashboardViewProps) {
   const { data, updatedBy } = record;
 
   const { categoryEntries, maxCategoryCount, donutSegments } = useMemo(() => {
@@ -111,11 +116,11 @@ export default function DashboardView({ record, analytics }: DashboardViewProps)
         />
         <KpiStatCard
           variant="coral"
-          label="Skills & Stack"
-          value={`${data.skillsTable.length}`}
-          tag={`${categoryEntries.length} categories`}
-          href="/admin/cms?tab=skills"
-          icon={<CodeOutlinedIcon sx={{ fontSize: 28 }} />}
+          label="Unread Inquiries"
+          value={unreadMessages.toLocaleString()}
+          tag={unreadMessages > 0 ? 'Needs reply' : 'All caught up'}
+          href="/admin/messages"
+          icon={<InboxOutlinedIcon sx={{ fontSize: 28 }} />}
         />
       </Box>
 

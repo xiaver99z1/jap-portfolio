@@ -116,3 +116,36 @@ export const PASSWORD_CONSTRAINTS = {
   letterRegex: /[A-Za-z]/,
   numberRegex: /[0-9]/,
 } as const;
+
+export const INQUIRY_TYPES = [
+  'Full-time Role',
+  'Contract / Freelance',
+  'Business / Payroll Automation',
+  'Booking / E-Commerce Project',
+  'General Inquiry',
+] as const;
+
+export type InquiryType = (typeof INQUIRY_TYPES)[number];
+
+export const BUDGET_RANGES = [
+  'Not sure yet',
+  'Salaried / Full-time',
+  'Under $1,000',
+  '$1,000 – $3,000',
+  '$3,000 – $10,000',
+  '$10,000+',
+] as const;
+
+export type MessageStatus = 'unread' | 'read' | 'archived';
+
+export const CONTACT_LIMITS = {
+  nameMin: 2,
+  nameMax: 100,
+  companyMax: 100,
+  messageMin: 10,
+  messageMax: 3000,
+  rateLimit15m: 3,
+  rateLimit24h: 10,
+  minSubmitDelayMs: 2500,
+  captchaTtlMs: 15 * 60 * 1000,
+} as const;

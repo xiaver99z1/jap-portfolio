@@ -21,6 +21,7 @@ import {
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
@@ -75,6 +76,12 @@ function SidebarNav({
           href: '/admin/analytics',
           icon: <InsightsOutlinedIcon sx={{ fontSize: 20 }} />,
           active: pathname.startsWith('/admin/analytics'),
+        },
+        {
+          label: 'Messages',
+          href: '/admin/messages',
+          icon: <InboxOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: pathname.startsWith('/admin/messages'),
         },
       ],
     },

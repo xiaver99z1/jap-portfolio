@@ -83,9 +83,9 @@ export default function Hero({ profile = defaultProfile }: { profile?: ProfileDa
               variant="contained"
               color="primary"
               startIcon={<EmailOutlinedIcon />}
-              href={`mailto:${profile.email}`}
+              href="#contact"
             >
-              Email me
+              Get in touch
             </Button>
             <Button variant="outlined" color="secondary" href="#experience">
               View work history
