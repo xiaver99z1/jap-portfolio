@@ -17,11 +17,14 @@ import {
   Divider,
   Tooltip,
   Popover,
+  Badge,
+  Chip,
 } from '@mui/material';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
@@ -40,6 +43,7 @@ const DRAWER_WIDTH = LAYOUT.ADMIN_DRAWER_WIDTH;
 
 type AdminShellProps = {
   userEmail: string;
+  unreadMessages?: number;
   children: React.ReactNode;
 };
 
@@ -49,11 +53,14 @@ type NavItem = {
   icon: React.ReactNode;
   active: boolean;
   external?: boolean;
+  badge?: number;
 };
 
 function SidebarNav({
+  unreadMessages = 0,
   onNavigate,
 }: {
+  unreadMessages?: number;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -82,6 +89,7 @@ function SidebarNav({
           href: '/admin/messages',
           icon: <InboxOutlinedIcon sx={{ fontSize: 20 }} />,
           active: pathname.startsWith('/admin/messages'),
+          badge: unreadMessages > 0 ? unreadMessages : undefined,
         },
       ],
     },
@@ -218,6 +226,14 @@ function SidebarNav({
                       },
                     }}
                   />
+                  {item.badge !== undefined && (
+                    <Chip
+                      label={item.badge > 99 ? '99+' : item.badge}
+                      size="small"
+                      color="error"
+                      sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+                    />
+                  )}
                 </ListItemButton>
               );
             })}
@@ -259,7 +275,11 @@ function SidebarNav({
   );
 }
 
-export default function AdminShell({ userEmail, children }: AdminShellProps) {
+export default function AdminShell({
+  userEmail,
+  unreadMessages = 0,
+  children,
+}: AdminShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [desktopOpen, setDesktopOpen] = React.useState(true);
   const [avatarAnchor, setAvatarAnchor] = React.useState<HTMLElement | null>(null);
@@ -312,7 +332,10 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
       </Box>
 
       <React.Suspense fallback={null}>
-        <SidebarNav onNavigate={isMobile ? () => setMobileOpen(false) : undefined} />
+        <SidebarNav
+          unreadMessages={unreadMessages}
+          onNavigate={isMobile ? () => setMobileOpen(false) : undefined}
+        />
       </React.Suspense>
     </Box>
   );
@@ -439,6 +462,35 @@ export default function AdminShell({ userEmail, children }: AdminShellProps) {
                 sx={{ color: '#697586' }}
               >
                 <OpenInNewOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              title={
+                unreadMessages > 0
+                  ? `${unreadMessages} unread ${unreadMessages === 1 ? 'message' : 'messages'}`
+                  : 'Messages'
+              }
+            >
+              <IconButton
+                component={Link}
+                href="/admin/messages"
+                size="small"
+                aria-label="View messages"
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 2,
+                  color: unreadMessages > 0 ? ADMIN_TOKENS.accent : '#697586',
+                  bgcolor: unreadMessages > 0 ? ADMIN_TOKENS.accentSoft : 'transparent',
+                  '&:hover': {
+                    bgcolor: ADMIN_TOKENS.accentSoft,
+                    color: ADMIN_TOKENS.accent,
+                  },
+                }}
+              >
+                <Badge badgeContent={unreadMessages} color="error" max={99}>
+                  <NotificationsNoneOutlinedIcon fontSize="small" />
+                </Badge>
               </IconButton>
             </Tooltip>
             <Tooltip title="Account menu">

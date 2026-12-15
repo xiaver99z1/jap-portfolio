@@ -21,7 +21,7 @@ export default async function AdminDashboardPage() {
   ]);
 
   return (
-    <AdminShell userEmail={auth.user.email}>
+    <AdminShell userEmail={auth.user.email} unreadMessages={unreadMessages}>
       <DashboardView record={record} analytics={analytics} unreadMessages={unreadMessages} />
     </AdminShell>
   );

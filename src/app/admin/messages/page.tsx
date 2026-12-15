@@ -13,9 +13,10 @@ export default async function AdminMessagesPage() {
   }
 
   const messages = await listContactMessages();
+  const unreadMessages = messages.filter((m) => m.status === 'unread').length;
 
   return (
-    <AdminShell userEmail={auth.user.email}>
+    <AdminShell userEmail={auth.user.email} unreadMessages={unreadMessages}>
       <MessagesView initialMessages={messages} />
     </AdminShell>
   );

@@ -1,5 +1,6 @@
 import { requireAdminOrSetup } from '@/lib/auth';
 import { getAnalyticsSummary, type AnalyticsRange } from '@/lib/analytics';
+import { getUnreadMessageCount } from '@/lib/messages';
 import DbSetupNotice from '@/components/admin/DbSetupNotice';
 import AdminShell from '@/components/admin/AdminShell';
 import AnalyticsView from '@/components/admin/AnalyticsView';
@@ -23,10 +24,13 @@ export default async function AdminAnalyticsPage({
     ? (params.range as AnalyticsRange)
     : '30d';
 
-  const summary = await getAnalyticsSummary(range);
+  const [summary, unreadMessages] = await Promise.all([
+    getAnalyticsSummary(range),
+    getUnreadMessageCount(),
+  ]);
 
   return (
-    <AdminShell userEmail={auth.user.email}>
+    <AdminShell userEmail={auth.user.email} unreadMessages={unreadMessages}>
       <AnalyticsView summary={summary} />
     </AdminShell>
   );

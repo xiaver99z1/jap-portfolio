@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { z } from 'zod';
 import { ensureSchema, getSql, isDatabaseConfigured } from './db';
 import {
@@ -135,7 +136,7 @@ export async function listContactMessages(): Promise<ContactMessageRecord[]> {
   }));
 }
 
-export async function getUnreadMessageCount(): Promise<number> {
+export const getUnreadMessageCount = cache(async (): Promise<number> => {
   if (!isDatabaseConfigured()) return 0;
   try {
     await ensureSchema();
@@ -149,7 +150,7 @@ export async function getUnreadMessageCount(): Promise<number> {
   } catch {
     return 0;
   }
-}
+});
 
 export async function updateContactMessageStatus(
   id: number,
