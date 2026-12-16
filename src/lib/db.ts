@@ -109,6 +109,22 @@ export async function ensureSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_contact_messages_ip_created
         ON contact_messages (ip_hash, created_at DESC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS sent_applications (
+          id SERIAL PRIMARY KEY,
+          employer_email TEXT NOT NULL,
+          subject TEXT NOT NULL,
+          body TEXT NOT NULL,
+          mode TEXT NOT NULL DEFAULT 'general',
+          portfolio_url TEXT NOT NULL,
+          job_description TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_sent_applications_created_at
+        ON sent_applications (created_at DESC)
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;

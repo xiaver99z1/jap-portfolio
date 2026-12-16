@@ -24,6 +24,7 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import AutoModeOutlinedIcon from '@mui/icons-material/AutoModeOutlined';
@@ -90,6 +91,12 @@ function SidebarNav({
           icon: <InboxOutlinedIcon sx={{ fontSize: 20 }} />,
           active: pathname.startsWith('/admin/messages'),
           badge: unreadMessages > 0 ? unreadMessages : undefined,
+        },
+        {
+          label: 'Job Apply (AI)',
+          href: '/admin/apply',
+          icon: <AutoAwesomeOutlinedIcon sx={{ fontSize: 20 }} />,
+          active: pathname.startsWith('/admin/apply'),
         },
       ],
     },

@@ -332,3 +332,42 @@ export async function sendContactNotificationEmail(
     html,
   });
 }
+
+export async function sendJobApplicationEmail(payload: {
+  toEmail: string;
+  replyTo?: string;
+  subject: string;
+  body: string;
+}): Promise<MailSendResult> {
+  const safeParagraphs = payload.body
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => {
+      const linked = escapeHtml(block)
+        .replace(
+          /(https?:\/\/[^\s<]+)/g,
+          '<a href="$1" style="color:#1877F2;text-decoration:underline;">$1</a>'
+        )
+        .replace(/\n/g, '<br />');
+      return `<p style="margin:0 0 14px;line-height:1.65;">${linked}</p>`;
+    })
+    .join('');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;color:#1C252E;background:#FFFFFF;">
+    <div style="max-width:640px;">
+      ${safeParagraphs}
+    </div>
+  </body>
+</html>`.trim();
+
+  return sendEmail({
+    to: payload.toEmail,
+    replyTo: payload.replyTo,
+    subject: payload.subject,
+    text: payload.body,
+    html,
+  });
+}

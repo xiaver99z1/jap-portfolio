@@ -17,8 +17,25 @@ import {
   hashPassword,
   verifyPassword,
 } from '@/lib/auth';
-import { isEmailProviderConfigured, sendPasswordResetEmail } from '@/lib/mailer';
-import { getPortfolioRecord, savePortfolioData } from '@/lib/portfolio';
+import {
+  isEmailProviderConfigured,
+  sendJobApplicationEmail,
+  sendPasswordResetEmail,
+} from '@/lib/mailer';
+import {
+  fetchPortfolioRecordUncached,
+  getPortfolioRecord,
+  savePortfolioData,
+} from '@/lib/portfolio';
+import {
+  buildGeneralApplicationEmail,
+  deleteSentApplication,
+  generateTailoredApplicationEmail,
+  saveSentApplication,
+  type GeneratedApplicationEmail,
+  type GeneralTemplateKey,
+  type SentApplicationRecord,
+} from '@/lib/applications';
 import { defaultPortfolioData, type PortfolioData } from '@/data/resume';
 
 export type AuthFormState = {
@@ -441,5 +458,126 @@ export async function deleteMessageAction(
   await deleteContactMessage(id);
   revalidatePath('/admin/messages');
   revalidatePath('/admin');
+  return { ok: true };
+}
+
+const generateApplicationSchema = z.object({
+  mode: z.enum(['general', 'ai']),
+  template: z.enum(['fullstack', 'freelance', 'automation']).default('fullstack'),
+  portfolioUrl: z.string().trim().url('Please enter a valid portfolio URL (including https://).'),
+  jobDescription: z.string().trim().optional().default(''),
+});
+
+const sendApplicationSchema = z.object({
+  employerEmail: z.string().trim().email('Please enter a valid employer email address.'),
+  subject: z.string().trim().min(3, 'Email subject is required.').max(200),
+  body: z.string().trim().min(20, 'Email body must be at least 20 characters.').max(8000),
+  portfolioUrl: z.string().trim().url('Please enter a valid portfolio URL.'),
+  mode: z.enum(['general', 'ai']),
+  jobDescription: z.string().trim().optional().default(''),
+});
+
+export type GenerateApplicationResult =
+  | { ok: true; data: GeneratedApplicationEmail }
+  | { ok: false; error: string };
+
+export async function generateApplicationEmailAction(input: {
+  mode: 'general' | 'ai';
+  template?: GeneralTemplateKey;
+  portfolioUrl: string;
+  jobDescription?: string;
+}): Promise<GenerateApplicationResult> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { ok: false, error: 'Unauthorized. Please sign in again.' };
+  }
+
+  const parsed = generateApplicationSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid input.' };
+  }
+
+  if (parsed.data.mode === 'ai' && parsed.data.jobDescription.length < 20) {
+    return {
+      ok: false,
+      error: 'Please paste a job description (at least 20 characters) or switch to General Default mode.',
+    };
+  }
+
+  const { data: portfolio } = await fetchPortfolioRecordUncached();
+
+  if (parsed.data.mode === 'general') {
+    const result = buildGeneralApplicationEmail(
+      portfolio,
+      parsed.data.portfolioUrl,
+      parsed.data.template
+    );
+    return { ok: true, data: result };
+  }
+
+  const result = await generateTailoredApplicationEmail(
+    portfolio,
+    parsed.data.portfolioUrl,
+    parsed.data.jobDescription
+  );
+  return { ok: true, data: result };
+}
+
+export type SendApplicationResult =
+  | { ok: true; record: SentApplicationRecord | null; provider: string }
+  | { ok: false; error: string };
+
+export async function sendApplicationEmailAction(input: {
+  employerEmail: string;
+  subject: string;
+  body: string;
+  portfolioUrl: string;
+  mode: 'general' | 'ai';
+  jobDescription?: string;
+}): Promise<SendApplicationResult> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { ok: false, error: 'Unauthorized. Please sign in again.' };
+  }
+
+  const parsed = sendApplicationSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Please check all fields.' };
+  }
+
+  const { data: portfolio } = await fetchPortfolioRecordUncached();
+  const mailResult = await sendJobApplicationEmail({
+    toEmail: parsed.data.employerEmail,
+    replyTo: portfolio.profile.email || admin.email,
+    subject: parsed.data.subject,
+    body: parsed.data.body,
+  });
+
+  if (!mailResult.ok) {
+    return { ok: false, error: mailResult.error };
+  }
+
+  const record = await saveSentApplication({
+    employerEmail: parsed.data.employerEmail,
+    subject: parsed.data.subject,
+    body: parsed.data.body,
+    mode: parsed.data.mode,
+    portfolioUrl: parsed.data.portfolioUrl,
+    jobDescription: parsed.data.jobDescription,
+  });
+
+  revalidatePath('/admin/apply');
+  return { ok: true, record, provider: mailResult.provider };
+}
+
+export async function deleteSentApplicationAction(
+  id: number
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { ok: false, error: 'Unauthorized.' };
+  }
+  await deleteSentApplication(id);
+  revalidatePath('/admin/apply');
   return { ok: true };
 }
